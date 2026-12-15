@@ -127,6 +127,11 @@
       z-index: 1000; max-width: 92vw; opacity: 0; transition: opacity .2s; pointer-events: none; }
     .toast.show { opacity: 1; }
     .toast.err { background: #b91c1c; }
+    .sync-bar { font-size: .9rem; font-weight: 800; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px;
+      background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; display: flex; align-items: center; gap: 8px; }
+    .sync-bar.warn { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+    .sync-bar .spinner { width: 16px; height: 16px; border-width: 2px; }
+    .sync-bar button { margin-left: auto; background: #1e3a8a; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-weight: 800; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -158,6 +163,8 @@
       <select id="userSelect"></select>
     </div>
   </div>
+
+  <div id="syncBar" class="sync-bar hidden"></div>
 
   <div id="issueBox" class="issue-box">
     <div class="issue-title"><span id="issueTitle">本車待補充 / 更換器材</span><span id="issueCount" class="badge">0 項</span></div>
@@ -197,7 +204,7 @@
 
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyBXwfnayjato5donoxrdOUVtv45EihyOU1tYxq8Nix2DsB6AtRBEP1pu4ohc4lrRs_0A/exec";
-    const LS = { vehicle: 'sf119_vehicle', user: 'sf119_user', draft: 'sf119_draft_' };
+    const LS = { vehicle: 'sf119_vehicle', user: 'sf119_user', draft: 'sf119_draft_', init: 'sf119_init_v1' };
     const DRAFT_MAX_AGE = 12 * 3600 * 1000; // 草稿保留 12 小時
 
     const state = {
@@ -239,38 +246,97 @@
     }
 
     // ---------- 載入 ----------
-    async function loadInit() {
-      showLoading('載入分隊資料與清單中...');
-      const res = await api('GET', 'getInitData');
-      if (!res.success) {
-        $('loadingText').textContent = '⚠️ ' + (res.error || '資料載入失敗');
-        $('retryBtn').classList.remove('hidden');
-        document.querySelector('#loading .spinner').classList.add('hidden');
-        return;
-      }
-      document.querySelector('#loading .spinner').classList.remove('hidden');
-      state.data = res.data;
-      state.token = res.data.sessionToken || '';
+    // ---------- 載入：先用手機裡存的清單立即顯示，背景再向後端同步 ----------
+    const listSig = d => JSON.stringify([d.items, d.vehicles, d.users, d.expiryWarnDays]);
+
+    function setSync(mode, text) {
+      const bar = $('syncBar');
+      if (mode === 'off') { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      bar.classList.toggle('warn', mode === 'warn');
+      bar.innerHTML = mode === 'busy' ? `<div class="spinner"></div><span>${esc(text)}</span>`
+        : `<span>${esc(text)}</span><button type="button" id="syncRetry">重試</button>`;
+      const btn = $('syncRetry'); if (btn) btn.onclick = () => syncFresh();
+    }
+
+    function applyData(data) {
+      state.data = data;
       populateSelects();
       onVehicleChange(true);
+    }
+
+    let syncing = null;
+    function syncFresh() {
+      if (syncing) return syncing;
+      setSync('busy', '正在同步最新清單與缺件看板...');
+      syncing = (async () => {
+        const res = await api('GET', 'getInitData');
+        syncing = null;
+        if (!res.success) {
+          setSync('warn', '⚠️ 無法連線，目前顯示上次的清單；送出前需恢復網路');
+          return false;
+        }
+        const fresh = res.data;
+        state.token = fresh.sessionToken || '';
+        const toStore = Object.assign({}, fresh); delete toStore.sessionToken;
+        lsSet(LS.init, JSON.stringify({ savedAt: Date.now(), data: toStore }));
+
+        if (listSig(fresh) !== listSig(state.data)) {
+          // 試算表品項有變：保存目前填寫內容後，換成新清單再還原
+          if (state.dirty) saveDraft();
+          applyData(fresh);
+          toast('🔄 清單已更新為最新版本');
+        } else {
+          state.data.issues = fresh.issues;
+          renderIssues();
+        }
+        setSync('off');
+        return true;
+      })();
+      return syncing;
+    }
+
+    async function loadInit() {
+      let cached = null;
+      try { cached = JSON.parse(lsGet(LS.init) || 'null'); } catch (e) { cached = null; }
+      if (cached && cached.data && Array.isArray(cached.data.items) && cached.data.items.length) {
+        applyData(cached.data);   // 幾乎 0 秒出現畫面
+        hideLoading();
+        syncFresh();              // 背景更新
+        return;
+      }
+      // 第一次使用：沒有存檔，只能等後端
+      showLoading('第一次載入分隊資料與清單中...');
+      document.querySelector('#loading .spinner').classList.remove('hidden');
+      const ok = await syncFresh();
+      if (!ok) {
+        $('loadingText').textContent = '⚠️ 資料載入失敗，請確認網路後重試';
+        $('retryBtn').classList.remove('hidden');
+        document.querySelector('#loading .spinner').classList.add('hidden');
+        setSync('off');
+        return;
+      }
       hideLoading();
     }
 
     function populateSelects() {
       const vSel = $('vehicleSelect');
+      const curV = vSel.value, curU = $('userSelect').value;
       vSel.innerHTML = state.data.vehicles.map(v => `<option value="${esc(v.Vehicle_Name)}">${esc(v.Vehicle_Name)}</option>`).join('');
       // QR Code 專屬連結：index.html?vehicle=山峰91 會直接選好該車
       const names = state.data.vehicles.map(v => String(v.Vehicle_Name).trim());
       const qv = (new URLSearchParams(location.search).get('vehicle') || '').trim();
       const fromUrl = qv && (names.find(n => n === qv) || names.find(n => n.includes(qv) || qv.includes(n)));
       const lastV = lsGet(LS.vehicle);
-      if (fromUrl) vSel.value = fromUrl;
+      if (curV && names.includes(curV)) vSel.value = curV;
+      else if (fromUrl) vSel.value = fromUrl;
       else if (lastV && names.includes(lastV)) vSel.value = lastV;
 
       const uSel = $('userSelect');
       uSel.innerHTML = '<option value="">-- 請選擇 --</option>' +
         state.data.users.map(u => `<option value="${esc(u.User_Name)}">${esc(u.User_Name)}</option>`).join('');
       const lastU = lsGet(LS.user);
+      if (curU && state.data.users.some(u => String(u.User_Name) === curU)) uSel.value = curU;
       if (lastU && state.data.users.some(u => String(u.User_Name) === lastU)) uSel.value = lastU;
     }
 
@@ -628,6 +694,17 @@
       if (state.submitting) return;
       state.submitting = true;
       $('modalSubmit').disabled = true;
+      if (!state.token) {
+        $('modalBg').classList.remove('show');
+        showLoading('連線中...');
+        const ok = await syncFresh();
+        if (!ok || !state.token) {
+          hideLoading(); state.submitting = false; $('modalSubmit').disabled = false;
+          toast('⚠️ 目前無法連線，填寫內容已保存，請恢復網路後再送出', true);
+          saveDraft();
+          return;
+        }
+      }
       const res = collect();
       const payload = {
         vehicleName: state.vehicle,
