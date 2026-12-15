@@ -2,843 +2,704 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="救護車檢查">
   <title>每日救護車檢查</title>
   <style>
     :root {
-      --primary: #1e3a8a;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --warning: #d97706;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --text-sub: #334155;
+      --primary: #1e3a8a; --success: #059669; --success-bg: #ecfdf5;
+      --danger: #dc2626; --danger-bg: #fef2f2; --warning: #d97706;
+      --bg: #f8fafc; --card-bg: #ffffff; --border: #cbd5e1; --text: #0f172a;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 12px;
-      padding-bottom: 90px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); margin: 0; padding: 12px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
-    .header {
-      background: var(--primary);
-      color: white;
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .header { background: var(--primary); color: #fff; padding: 14px 16px; border-radius: 12px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .header h1 { margin: 0; font-size: 1.3rem; font-weight: 800; }
-    .header p { margin: 2px 0 0 0; font-size: 0.85rem; opacity: 0.9; }
-    
-    .form-group {
-      background: var(--card-bg);
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-    label { font-weight: 800; display: block; margin-bottom: 6px; font-size: 1rem; color: #0f172a; }
-    select, input, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-      color: #0f172a;
-      font-weight: 700;
-      background: #ffffff;
-    }
+    .header p { margin: 2px 0 0; font-size: 0.85rem; opacity: .9; }
+    .header a { color: #fff; font-size: .88rem; text-decoration: none; background: rgba(255,255,255,.2);
+      padding: 6px 10px; border-radius: 6px; font-weight: bold; white-space: nowrap; }
 
-    .spinner {
-      display: inline-block;
-      width: 24px;
-      height: 24px;
-      border: 3px solid #cbd5e1;
-      border-top: 3px solid var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+    .form-group { background: var(--card-bg); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .form-group.need { border-color: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
+    label { font-weight: 800; display: block; margin-bottom: 6px; font-size: 1rem; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 1rem; color: var(--text); font-weight: 700; background: #fff; font-family: inherit; }
+    .row2 { display: flex; gap: 10px; }
+    .row2 > .form-group { flex: 1; min-width: 0; }
 
-    /* 🚨 動態待補充看板 */
-    .issue-notice-box {
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-    }
-    .issue-notice-title {
-      font-weight: 800;
-      color: #991b1b;
-      font-size: 1.05rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .issue-item-tag {
-      background: #ffffff;
-      border-left: 5px solid #ef4444;
-      padding: 8px 10px;
-      margin-top: 6px;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    /* 待補充看板 */
+    .issue-box { border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; border: 1.5px solid #86efac; background: #f0fdf4; }
+    .issue-box.has { background: #fef2f2; border-color: #fca5a5; }
+    .issue-title { font-weight: 800; color: #991b1b; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
+    .issue-box:not(.has) .issue-title { color: #166534; }
+    .badge { color: #fff; font-size: .85rem; padding: 3px 10px; border-radius: 12px; background: #10b981; }
+    .issue-box.has .badge { background: #ef4444; }
+    .issue-tag { background: #fff; border-left: 5px solid #ef4444; padding: 8px 10px; margin-top: 8px; border-radius: 6px;
+      font-size: .95rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .issue-tag button { background: #10b981; color: #fff; border: none; padding: 8px 10px; border-radius: 6px; font-weight: bold;
+      font-size: .88rem; white-space: nowrap; cursor: pointer; }
 
-    /* ⚡ 快捷列 */
-    .quick-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
-    .btn-quick-fill {
-      flex: 1.2; background: var(--success-bg); color: #065f46;
-      border: 1.5px solid #a7f3d0; padding: 10px; border-radius: 8px;
-      font-weight: 800; font-size: 0.9rem; display: flex; align-items: center;
-      justify-content: center; gap: 4px; cursor: pointer;
-    }
-    .btn-toggle-filter {
-      flex: 1; background: #ffffff; color: #334155;
-      border: 1.5px solid var(--border); padding: 10px; border-radius: 8px;
-      font-weight: 700; font-size: 0.88rem; cursor: pointer;
-    }
-    .btn-toggle-filter.active { background: var(--danger-bg); color: #991b1b; border-color: #fca5a5; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .btn-filter { flex: 1; background: #fff; color: #334155; border: 1.5px solid var(--border); padding: 10px; border-radius: 8px;
+      font-weight: 700; font-size: .9rem; cursor: pointer; }
+    .btn-filter.active { background: var(--danger-bg); color: #991b1b; border-color: #fca5a5; }
+    .progress { flex: 1; font-size: .9rem; font-weight: 800; color: #334155; text-align: right; }
 
     .step-nav { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
-    .step-btn {
-      flex: 1; min-width: 110px; padding: 10px 6px; background: #e2e8f0;
-      color: #475569; border: none; border-radius: 8px; font-size: 0.92rem;
-      font-weight: 800; text-align: center; white-space: nowrap; cursor: pointer;
-    }
-    .step-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .step-btn { flex: 1; min-width: 110px; padding: 10px 6px; background: #e2e8f0; color: #475569; border: none; border-radius: 8px;
+      font-size: .92rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+    .step-btn.done { background: #d1fae5; color: #065f46; }
+    .step-btn.active { background: var(--primary); color: #fff; }
 
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    /* 🎒 主套組大外框 */
-    .group-box {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 14px;
-      background: #ffffff;
-    }
-    .group-header {
-      font-size: 1.1rem;
-      font-weight: 900;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .group-box { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-bottom: 14px; background: #fff; }
+    .group-header { font-size: 1.1rem; font-weight: 900; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; color: #fff; }
+    .group-box.flash { animation: flash 1s ease 2; }
+    @keyframes flash { 50% { box-shadow: 0 0 0 4px #f59e0b; } }
 
-    /* 👝 內層小包 (如 血糖包、IV包) */
-    .sub-pack-box {
-      background: #f8fafc;
-      border: 1.5px dashed #64748b;
-      border-radius: 10px;
-      padding: 8px;
-      margin: 10px 0;
-    }
-    .sub-pack-header {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #0f172a;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-      border-bottom: 1.5px solid #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .sub-pack { background: #f8fafc; border: 1.5px dashed #64748b; border-radius: 10px; padding: 8px; margin: 10px 0; }
+    .sub-pack-header { font-size: 1.05rem; font-weight: 900; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1.5px solid #cbd5e1; }
 
-    /* ⚡ 精簡橫向器材列 */
-    .item-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px; background: #ffffff; border: 1px solid #cbd5e1;
-      border-radius: 8px; margin-bottom: 6px; min-height: 48px;
-    }
-    .item-row.is-abnormal { border-color: #fca5a5; background-color: var(--danger-bg); }
-
-    .item-left { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-right: 8px; }
-    .item-title-wrap { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-    .item-name { font-weight: 900; font-size: 1.05rem; color: #0f172a; }
-    .item-std-tag { font-size: 0.82rem; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 1px 6px; border-radius: 4px; }
-    .item-sub-hint { font-size: 0.82rem; font-weight: 700; color: #1e3a8a; margin-top: 2px; }
-
-    /* 🚨 關鍵數據提示字高亮樣式 */
-    .item-sub-hint.mandatory-hint {
-      color: #dc2626;
-      background-color: #fef3c7;
-      border: 1.5px solid #f59e0b;
-      font-size: 0.9rem;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: inline-block;
-      margin-top: 4px;
-      letter-spacing: 0.3px;
-    }
-
+    .item { margin-bottom: 6px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 8px; min-height: 48px; gap: 8px; }
+    .item.key .item-row { border-left: 5px solid #059669; }
+    .item.abnormal .item-row { border-color: #fca5a5; background: var(--danger-bg); }
+    .item.key.abnormal .item-row { border-left-color: #dc2626; }
+    .item.missing .item-row { border-color: #f59e0b; background: #fffbeb; }
+    .item-left { flex: 1; min-width: 0; }
+    .item-name { font-weight: 900; font-size: 1.12rem; }
+    .tag { font-size: .9rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; margin-left: 4px; white-space: nowrap; }
+    .tag-std { color: #0284c7; background: #e0f2fe; }
+    .tag-key { color: #065f46; background: #d1fae5; }
+    .hint { font-size: 1rem; font-weight: 700; color: #1e3a8a; margin-top: 3px; line-height: 1.35; }
+    .hint.key { font-size: 1.05rem; font-weight: 900; color: #dc2626; background: #fef3c7; border: 1.5px solid #f59e0b; padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; }
+    .verdict { font-size: .95rem; font-weight: 900; margin-top: 3px; }
     .item-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-    .stepper { display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #f8fafc; }
-    .btn-step { width: 36px; height: 36px; border: none; background: #f1f5f9; color: #1e3a8a; font-size: 1.3rem; font-weight: 900; cursor: pointer; }
+    .stepper { display: flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+    .btn-step { width: 40px; height: 40px; border: none; background: #f1f5f9; color: #1e3a8a; font-size: 1.3rem; font-weight: 900; cursor: pointer; }
     .btn-step:active { background: #cbd5e1; }
-    .stepper-input {
-      width: 42px; text-align: center; font-weight: 900; font-size: 1.15rem; color: #0f172a;
-      border: none; background: white; padding: 0; height: 36px; outline: none;
-    }
-    .stepper-input.val-low { color: var(--danger); background: #fee2e2; }
+    .qty-input { width: 44px; text-align: center; font-weight: 900; font-size: 1.15rem; border: none; padding: 0; height: 40px; border-radius: 0; }
+    .abnormal .qty-input { color: var(--danger); background: #fee2e2; }
+    .num-input { width: 110px; text-align: center; font-size: 1.1rem; font-weight: 900; padding: 8px; }
+    .date-input { width: 150px; padding: 8px; font-size: .95rem; }
+    .status-select { height: 40px; padding: 0 6px; font-size: .9rem; width: auto; }
 
-    .status-select { height: 36px; padding: 0 6px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-weight: 800; font-size: 0.9rem; background: white; }
+    .note-drawer { display: none; margin-top: 4px; }
+    .abnormal .note-drawer { display: block; }
+    .note-drawer input { padding: 8px 10px; border: 1.5px solid #fca5a5; background: #fef2f2; font-size: .9rem; color: #991b1b; font-weight: 600; }
+    .note-drawer input.need { border-color: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
 
-    /* ⚠️ 動態備註抽屜 */
-    .note-drawer { display: none; margin-top: -2px; margin-bottom: 8px; padding: 0 4px; }
-    .note-drawer input { width: 100%; padding: 8px 10px; border: 1.5px solid #fca5a5; background: #fef2f2; border-radius: 6px; font-size: 0.9rem; color: #991b1b; font-weight: 600; }
+    .submit-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1.5px solid var(--border); box-shadow: 0 -4px 6px -1px rgba(0,0,0,.08); z-index: 100; display: flex; gap: 8px; }
+    .btn-prev { flex: 1; background: #64748b; color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 1rem; font-weight: bold; }
+    .btn-next { flex: 2; background: var(--primary); color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; }
+    .btn-next.final { background: #10b981; }
 
-    .submit-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: white;
-      padding: 10px 14px; border-top: 1.5px solid var(--border);
-      box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.08); z-index: 100; display: flex; gap: 8px;
-    }
-    .btn-prev { flex: 1; background: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; display: none; }
-    .btn-next { flex: 2; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; }
+    .overlay { position: fixed; inset: 0; background: rgba(255,255,255,.94); display: flex; flex-direction: column;
+      justify-content: center; align-items: center; z-index: 999; gap: 14px; padding: 20px; text-align: center; }
+    .spinner { width: 26px; height: 26px; border: 3px solid #cbd5e1; border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-retry { background: var(--primary); color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: bold; }
 
-    .loading-overlay {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(255,255,255,0.92); display: flex; flex-direction: column;
-      justify-content: center; align-items: center; z-index: 999;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: flex-end; justify-content: center; z-index: 500; }
+    .modal-bg.show { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; border-radius: 16px 16px 0 0;
+      padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .modal h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .sum-line { font-size: 1rem; font-weight: 700; margin: 4px 0; }
+    .sum-abn { background: var(--danger-bg); border-left: 4px solid #ef4444; padding: 6px 10px; border-radius: 6px; margin: 6px 0; font-size: .95rem; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions button { flex: 1; padding: 13px; border-radius: 8px; border: none; font-weight: bold; font-size: 1rem; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: .95rem;
+      z-index: 1000; max-width: 92vw; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .toast.err { background: #b91c1c; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div id="loading" class="loading-overlay">
-    <div style="display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.1rem; color: #1e3a8a;">
-      <div class="spinner"></div>
-      <span>載入分隊資料與清單中...</span>
-    </div>
+  <div id="loading" class="overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-weight:bold; font-size:1.1rem; color:#1e3a8a;">載入分隊資料與清單中...</div>
+    <button id="retryBtn" class="btn-retry hidden" type="button">🔄 重新載入</button>
   </div>
 
   <div class="header">
     <div>
       <h1>🚑 每日救護車檢查</h1>
-      <p>接續式流程：完成本頁後請按下方「下一步」</p>
+      <p>數量預設滿量，有缺才改；關鍵數據必填</p>
     </div>
-    <a href="admin.html" style="color:white; font-size:0.88rem; text-decoration:none; background:rgba(255,255,255,0.2); padding:6px 10px; border-radius:6px; font-weight:bold;">⚙️ 幹部簽核</a>
+    <a href="admin.html">⚙️ 幹部簽核</a>
   </div>
 
-  <input type="text" id="website_hp" style="display:none !important;" tabindex="-1" autocomplete="off">
+  <input type="text" id="website_hp" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-  <div class="form-group">
-    <label>選擇清點車輛：</label>
-    <select id="vehicleSelect" onchange="onVehicleChange()"></select>
-  </div>
-
-  <div id="issueNoticeBox" class="issue-notice-box">
-    <div class="issue-notice-title">
-      <span>🚨 本車目前待補充 / 更換器材：</span>
-      <span id="issueNoticeCount" style="background:#ef4444; color:white; font-size:0.85rem; padding:3px 10px; border-radius:12px;">0 項</span>
+  <div class="row2">
+    <div class="form-group">
+      <label for="vehicleSelect">清點車輛</label>
+      <select id="vehicleSelect"></select>
     </div>
-    <div id="issueNoticeList"></div>
+    <div class="form-group" id="userGroup">
+      <label for="userSelect">清點同仁</label>
+      <select id="userSelect"></select>
+    </div>
   </div>
 
-  <div class="form-group">
-    <label>清點同仁（Checker）：</label>
-    <select id="userSelect"></select>
+  <div id="issueBox" class="issue-box">
+    <div class="issue-title"><span id="issueTitle">本車待補充 / 更換器材</span><span id="issueCount" class="badge">0 項</span></div>
+    <div id="issueList"></div>
   </div>
 
-  <div class="quick-toolbar">
-    <button class="btn-quick-fill" onclick="quickFillAll()">⚡ 一鍵本頁全齊（預設滿量）</button>
-    <button class="btn-toggle-filter" id="filterBtn" onclick="toggleFilterMissing()">🔍 僅顯示缺件/必填</button>
+  <div class="toolbar">
+    <button class="btn-filter" id="filterBtn" type="button">🔍 只看關鍵/異常/未填</button>
+    <div class="progress" id="progressText"></div>
   </div>
 
   <div class="step-nav" id="stepNav"></div>
   <div id="tabsContainer"></div>
 
-  <div id="generalNoteGroup" class="form-group" style="margin-top: 16px; display: none;">
-    <label>整體狀況備註（選填）：</label>
-    <textarea id="generalNote" rows="2" placeholder="例：車載氧瓶蓋略緊，已潤滑處理..."></textarea>
+  <div id="generalNoteGroup" class="form-group hidden" style="margin-top:16px;">
+    <label for="generalNote">整體狀況備註（選填）</label>
+    <textarea id="generalNote" rows="2" maxlength="500" placeholder="例：車載氧瓶蓋略緊，已潤滑處理..."></textarea>
   </div>
 
   <div class="submit-bar">
-    <button id="prevBtn" class="btn-prev" onclick="goToPrevStep()">⬅️ 上一步</button>
-    <button id="nextBtn" class="btn-next" onclick="goToNextStep()">下一步 ➔</button>
+    <button id="prevBtn" class="btn-prev hidden" type="button">⬅️ 上一步</button>
+    <button id="nextBtn" class="btn-next" type="button">下一步 ➔</button>
   </div>
+
+  <div id="modalBg" class="modal-bg">
+    <div class="modal">
+      <h2>📋 送出前確認</h2>
+      <div id="summaryBody"></div>
+      <div class="modal-actions">
+        <button type="button" id="modalCancel" style="background:#e2e8f0; color:#334155;">返回修改</button>
+        <button type="button" id="modalSubmit" style="background:#10b981; color:#fff;">🚀 確認送出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyBXwfnayjato5donoxrdOUVtv45EihyOU1tYxq8Nix2DsB6AtRBEP1pu4ohc4lrRs_0A/exec";
+    const LS = { vehicle: 'sf119_vehicle', user: 'sf119_user', draft: 'sf119_draft_' };
+    const DRAFT_MAX_AGE = 12 * 3600 * 1000; // 草稿保留 12 小時
 
-    let initData = { vehicles: [], users: [], items: [], issues: [] };
-    let currentSessionToken = "";
-    let currentStep = 0;
-    let totalSteps = 0;
-    let categories1List = [];
-    let isFilterMode = false;
-
-    window.onload = function() {
-      fetchInitData();
+    const state = {
+      data: { vehicles: [], users: [], items: [], issues: [], expiryWarnDays: 30 },
+      token: '', step: 0, steps: [], items: [], filter: false,
+      vehicle: '', submitting: false, dirty: false
     };
+    const $ = id => document.getElementById(id);
 
-    function fetchInitData() {
-      fetch(`${GAS_API_URL}?action=getInitData&_t=${Date.now()}`)
-        .then(res => res.json())
-        .then(res => {
-          if(res.success) {
-            initData = res.data;
-            currentSessionToken = res.data.sessionToken || "";
-            populateDropdowns();
-            renderItems();
-            renderVehicleIssues();
-            document.getElementById('loading').style.display = 'none';
-          } else {
-            alert("資料載入失敗：" + res.error);
-          }
-        })
-        .catch(err => {
-          console.error("詳細錯誤資訊：", err);
-          alert("網路或載入發生錯誤，請重新整理網頁！");
-        });
+    // ---------- 工具 ----------
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function num(v) { const s = String(v == null ? '' : v).trim(); if (s === '') return null; const n = Number(s); return isFinite(n) ? n : null; }
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    let toastTimer;
+    function toast(msg, isErr) {
+      const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 3200);
+    }
+    function showLoading(text) { $('loadingText').textContent = text; $('retryBtn').classList.add('hidden'); $('loading').classList.remove('hidden'); }
+    function hideLoading() { $('loading').classList.add('hidden'); }
+
+    async function api(method, body) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const url = method === 'GET' ? `${GAS_API_URL}?action=${body}&_t=${Date.now()}` : GAS_API_URL;
+        const opt = method === 'GET' ? { signal: ctrl.signal }
+          : { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctrl.signal };
+        const res = await fetch(url, opt);
+        return await res.json();
+      } catch (e) {
+        return { success: false, error: e.name === 'AbortError' ? '連線逾時，請確認網路後重試' : '網路連線錯誤，請重試' };
+      } finally { clearTimeout(timer); }
     }
 
-    function populateDropdowns() {
-      const vSelect = document.getElementById('vehicleSelect');
-      vSelect.innerHTML = initData.vehicles.map(v => `<option value="${v.Vehicle_Name}">${v.Vehicle_Name}</option>`).join('');
-
-      const uSelect = document.getElementById('userSelect');
-      uSelect.innerHTML = initData.users.map(u => `<option value="${u.User_Name}">${u.User_Name}</option>`).join('');
-    }
-
-    function onVehicleChange() {
-      renderItems();
-      renderVehicleIssues();
-    }
-
-    function renderVehicleIssues() {
-      const selectedVehicle = String(document.getElementById('vehicleSelect').value || '');
-      const box = document.getElementById('issueNoticeBox');
-      const listContainer = document.getElementById('issueNoticeList');
-      const countBadge = document.getElementById('issueNoticeCount');
-
-      if (!initData.issues || initData.issues.length === 0) {
-        box.style.background = '#f0fdf4';
-        box.style.borderColor = '#86efac';
-        countBadge.style.background = '#10b981';
-        countBadge.innerText = '0 項';
-        listContainer.innerHTML = '<div style="color:#166534; font-size:0.95rem; font-weight:bold; margin-top:4px;">🎉 本車目前裝備齊全，無待補充項目！</div>';
+    // ---------- 載入 ----------
+    async function loadInit() {
+      showLoading('載入分隊資料與清單中...');
+      const res = await api('GET', 'getInitData');
+      if (!res.success) {
+        $('loadingText').textContent = '⚠️ ' + (res.error || '資料載入失敗');
+        $('retryBtn').classList.remove('hidden');
+        document.querySelector('#loading .spinner').classList.add('hidden');
         return;
       }
-
-      const vehicleIssues = initData.issues.filter(i => String(i.Vehicle_Name).trim() === selectedVehicle);
-
-      if (vehicleIssues.length === 0) {
-        box.style.background = '#f0fdf4';
-        box.style.borderColor = '#86efac';
-        countBadge.style.background = '#10b981';
-        countBadge.innerText = '0 項';
-        listContainer.innerHTML = `<div style="color:#166534; font-size:0.95rem; font-weight:bold; margin-top:4px;">🎉 ${selectedVehicle} 車目前無待補充項目！</div>`;
-      } else {
-        box.style.background = '#fef2f2';
-        box.style.borderColor = '#fca5a5';
-        countBadge.style.background = '#ef4444';
-        countBadge.innerText = `${vehicleIssues.length} 項`;
-
-        listContainer.innerHTML = vehicleIssues.map(i => {
-          const name = i.Item_Name || i.itemName || '器材項目';
-          const val = i.Actual_Qty !== undefined ? i.Actual_Qty : '';
-          const std = i.Standard_Qty ? `(標準:${i.Standard_Qty})` : '';
-          const reason = i.Unresolved_Reason || '待處置';
-
-          return `
-            <div class="issue-item-tag">
-              <div>
-                <strong style="color:#991b1b; font-size:1rem;">• ${name}</strong>：現有數值 <span style="font-weight:bold; color:#ef4444;">${val}</span> <span style="font-size:0.85rem;">${std}</span>
-                <div style="color:#475569; font-size:0.85rem; font-weight:600; margin-top:2px;">說明：${reason}</div>
-              </div>
-              <button onclick="resolveIssueDirectly('${i.Issue_ID}')" style="background:#10b981; color:white; border:none; padding:6px 10px; border-radius:6px; font-weight:bold; font-size:0.88rem; cursor:pointer; white-space:nowrap; margin-left:8px;">✅ 已補充(結案)</button>
-            </div>
-          `;
-        }).join('');
-      }
+      document.querySelector('#loading .spinner').classList.remove('hidden');
+      state.data = res.data;
+      state.token = res.data.sessionToken || '';
+      populateSelects();
+      onVehicleChange(true);
+      hideLoading();
     }
 
-    function resolveIssueDirectly(issueId) {
-      const selectedUser = document.getElementById('userSelect').value;
-      if (!confirm("確認已完成補充並結案？")) return;
+    function populateSelects() {
+      const vSel = $('vehicleSelect');
+      vSel.innerHTML = state.data.vehicles.map(v => `<option value="${esc(v.Vehicle_Name)}">${esc(v.Vehicle_Name)}</option>`).join('');
+      // QR Code 專屬連結：index.html?vehicle=山峰91 會直接選好該車
+      const names = state.data.vehicles.map(v => String(v.Vehicle_Name).trim());
+      const qv = (new URLSearchParams(location.search).get('vehicle') || '').trim();
+      const fromUrl = qv && (names.find(n => n === qv) || names.find(n => n.includes(qv) || qv.includes(n)));
+      const lastV = lsGet(LS.vehicle);
+      if (fromUrl) vSel.value = fromUrl;
+      else if (lastV && names.includes(lastV)) vSel.value = lastV;
 
-      document.getElementById('loading').style.display = 'flex';
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({
-          action: 'resolveIssue',
-          payload: { issueId: issueId, person: selectedUser }
-        })
-      })
-      .then(res => res.json())
-      .then(res => {
-        document.getElementById('loading').style.display = 'none';
-        if (res.success) {
-          alert("✅ 缺件項目已補充並完成結案！");
-          fetchInitData();
-        } else {
-          alert("結案失敗：" + res.error);
-        }
-      })
-      .catch(err => {
-        document.getElementById('loading').style.display = 'none';
-        alert("網路連線錯誤，請重試！");
-      });
+      const uSel = $('userSelect');
+      uSel.innerHTML = '<option value="">-- 請選擇 --</option>' +
+        state.data.users.map(u => `<option value="${esc(u.User_Name)}">${esc(u.User_Name)}</option>`).join('');
+      const lastU = lsGet(LS.user);
+      if (lastU && state.data.users.some(u => String(u.User_Name) === lastU)) uSel.value = lastU;
     }
 
-    // 解析 Category_2 拆分主分類與小包名稱 (例如: 急救包-血糖包)
-    function parseCat2(cat2Str) {
-      const raw = String(cat2Str || '').trim();
-      const parts = raw.split(/[-—–－_]/).map(p => p.trim()).filter(Boolean);
-      if (parts.length > 1) {
-        return { main: parts[0], sub: parts.slice(1).join('-') };
-      }
-      return { main: raw, sub: '' };
+    // ---------- 車輛切換（各車草稿分開保存，不會被清空） ----------
+    function onVehicleChange(initial) {
+      if (!initial) saveDraft();
+      state.vehicle = String($('vehicleSelect').value || '');
+      lsSet(LS.vehicle, state.vehicle);
+      renderItems();
+      renderIssues();
+      const restored = restoreDraft();
+      state.dirty = restored;
+      if (restored) toast('📝 已還原此車上次未送出的填寫內容');
     }
 
-    function getGroupTheme(cat1, mainCat) {
-      cat1 = String(cat1 || '');
-      mainCat = String(mainCat || '');
-
-      if (mainCat.includes('急救包')) {
-        return { icon: '🎒', headerBg: '#dc2626', headerColor: '#ffffff', borderColor: '#fca5a5' };
-      } else if (mainCat.includes('攜帶氧') || mainCat.includes('氧氣')) {
-        return { icon: '🫁', headerBg: '#0284c7', headerColor: '#ffffff', borderColor: '#7dd3fc' };
-      } else if (mainCat.includes('ZOLL') || mainCat.includes('電擊') || mainCat.includes('心導管')) {
-        return { icon: '⚡', headerBg: '#d97706', headerColor: '#ffffff', borderColor: '#fcd34d' };
-      } else if (cat1.includes('第三部') || mainCat.includes('產包') || mainCat.includes('燒燙傷') || mainCat.includes('大傷')) {
-        return { icon: '📦', headerBg: '#7e22ce', headerColor: '#ffffff', borderColor: '#d8b4fe' };
-      } else {
-        return { icon: '📋', headerBg: '#334155', headerColor: '#ffffff', borderColor: '#cbd5e1' };
-      }
-    }
-
-    function getShortName(name) {
-      if (name.includes('第一部')) return '1. 急救包/包紮';
-      if (name.includes('第二部')) return '2. 車上固定裝備';
-      if (name.includes('第三部')) return '3. 特殊急救套組';
-      return name;
-    }
-
-    // ⚡ 單一橫向器材列渲染
-    function createItemRowElement(item) {
-      const typeStr = String(item.Input_Type || '').trim().toLowerCase();
-      const isMandatory = typeStr.includes('mandatory'); // 彈性包含 mandatory_num 與 mandatory_number
-      const isQty = typeStr.includes('qty');
-      const stdQty = parseInt(item.Standard_Qty, 10) || 0;
-      const warnMin = parseInt(item.Warning_Min, 10) || 0;
-
-      const container = document.createElement('div');
-      
-      const itemRow = document.createElement('div');
-      itemRow.className = 'item-row';
-      itemRow.setAttribute('data-id', item.Item_ID);
-      itemRow.setAttribute('data-std', stdQty);
-      if (isMandatory) {
-        itemRow.style.borderLeft = '5px solid #059669'; // 綠色達標邊框
-        itemRow.setAttribute('data-mandatory', 'true');
-      }
-
-      let rightControlHtml = '';
-      if (isMandatory) {
-        // 關鍵數據：全面免填數字，呈現選單
-        rightControlHtml = `
-          <select id="input_${item.Item_ID}" class="status-select" onchange="toggleStatusNote(this)">
-            <option value="✅ 達標 (高於標準)">✅ 達標 (標準以上)</option>
-            <option value="異常">❌ 低於標準/待處理</option>
-          </select>
-        `;
-      } else if (isQty) {
-        rightControlHtml = `
-          <div class="stepper">
-            <button type="button" class="btn-step" onclick="changeQty('${item.Item_ID}', -1, ${stdQty}, ${warnMin})">-</button>
-            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="input_${item.Item_ID}" class="stepper-input" value="${stdQty}" oninput="checkQtyInput(this, ${stdQty}, ${warnMin})">
-            <button type="button" class="btn-step" onclick="changeQty('${item.Item_ID}', 1, ${stdQty}, ${warnMin})">+</button>
+    // ---------- 待補充看板 ----------
+    function renderIssues() {
+      const list = (state.data.issues || []).filter(i => String(i.Vehicle_Name).trim() === state.vehicle);
+      const box = $('issueBox');
+      box.classList.toggle('has', list.length > 0);
+      $('issueCount').textContent = `${list.length} 項`;
+      $('issueTitle').textContent = list.length ? '🚨 本車待補充 / 更換器材' : '✅ 本車無待補充項目';
+      $('issueList').innerHTML = list.map(i => `
+        <div class="issue-tag">
+          <div>
+            <strong style="color:#991b1b;">• ${esc(i.Item_Name)}</strong>
+            ：現有 <b style="color:#ef4444;">${esc(i.Actual_Qty)}</b>
+            ${i.Standard_Qty ? `<span style="font-size:.85rem;">(標準 ${esc(i.Standard_Qty)})</span>` : ''}
+            <div style="color:#475569; font-size:.85rem; font-weight:600; margin-top:2px;">${esc(i.Date)}｜${esc(i.Unresolved_Reason || '待處置')}</div>
           </div>
-        `;
-      } else {
-        rightControlHtml = `
-          <select id="input_${item.Item_ID}" class="status-select" onchange="toggleStatusNote(this)">
-            <option value="正常">✅ 正常 / 完整</option>
-            <option value="異常">❌ 異常 / 缺失</option>
-          </select>
-        `;
-      }
-
-      // 自動判定提示文字高亮
-      const hintHtml = item.Item_Hint ? 
-        (isMandatory 
-          ? `<div class="item-sub-hint mandatory-hint">📌 標準：${item.Item_Hint}</div>`
-          : `<div class="item-sub-hint">${item.Item_Hint}</div>`
-        ) : '';
-
-      itemRow.innerHTML = `
-        <div class="item-left">
-          <div class="item-title-wrap">
-            <span class="item-name">${item.Item_Name}</span>
-            ${isQty ? `<span class="item-std-tag">應備 ${stdQty}</span>` : ''}
-            ${isMandatory ? '<span style="color:#059669; font-size:0.82rem; font-weight:bold;">⚠️ 關鍵數據</span>' : ''}
-          </div>
-          ${hintHtml}
-        </div>
-        <div class="item-right">${rightControlHtml}</div>
-      `;
-
-      const noteDrawer = document.createElement('div');
-      noteDrawer.className = 'note-drawer';
-      noteDrawer.id = `drawer_${item.Item_ID}`;
-      noteDrawer.innerHTML = `<input type="text" id="note_${item.Item_ID}" class="note-input" placeholder="⚠️ 請填寫數值低於標準原因（選填）">`;
-
-      container.appendChild(itemRow);
-      container.appendChild(noteDrawer);
-      return container;
+          <button type="button" data-issue="${esc(i.Issue_ID)}" data-name="${esc(i.Item_Name)}">✅ 已補充</button>
+        </div>`).join('');
     }
 
-    /* 步進器與自動抽屜控制邏輯 */
-    function changeQty(itemId, delta, stdQty, warnMin) {
-      const input = document.getElementById(`input_${itemId}`);
-      let val = parseInt(input.value, 10) || 0;
-      val = Math.max(0, val + delta);
-      input.value = val;
-      checkQtyInput(input, stdQty, warnMin);
+    async function resolveIssue(issueId, name) {
+      const person = $('userSelect').value;
+      if (!person) { needChecker(); return; }
+      if (!confirm(`確認「${name}」已補充完成並結案？\n結案人：${person}`)) return;
+      showLoading('結案中...');
+      const res = await api('POST', { action: 'resolveIssue', payload: { issueId, person } });
+      hideLoading();
+      if (!res.success) { toast('結案失敗：' + res.error, true); return; }
+      state.data.issues = state.data.issues.filter(i => i.Issue_ID !== issueId);
+      renderIssues();
+      toast('✅ 已結案');
     }
 
-    function checkQtyInput(input, stdQty, warnMin) {
-      const val = parseInt(input.value, 10) || 0;
-      const row = input.closest('.item-row');
-      const drawer = row.nextElementSibling;
-      const threshold = warnMin > 0 ? warnMin : stdQty;
-
-      if (val < threshold) {
-        input.classList.add('val-low');
-        row.classList.add('is-abnormal');
-        drawer.style.display = 'block';
-      } else {
-        input.classList.remove('val-low');
-        row.classList.remove('is-abnormal');
-        drawer.style.display = 'none';
-      }
+    function needChecker() {
+      $('userGroup').classList.add('need');
+      $('userGroup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('⚠️ 請先選擇清點同仁', true);
     }
 
-    function toggleStatusNote(select) {
-      const row = select.closest('.item-row');
-      const drawer = row.nextElementSibling;
-      if (select.value === '異常') {
-        row.classList.add('is-abnormal');
-        if (row.hasAttribute('data-mandatory')) {
-          row.style.borderLeftColor = '#dc2626';
-        }
-        drawer.style.display = 'block';
-      } else {
-        row.classList.remove('is-abnormal');
-        if (row.hasAttribute('data-mandatory')) {
-          row.style.borderLeftColor = '#059669';
-        }
-        drawer.style.display = 'none';
-      }
+    // ---------- 分類與主題 ----------
+    function parseCat2(s) {
+      const parts = String(s || '').trim().split(/[-—–－_]/).map(p => p.trim()).filter(Boolean);
+      return parts.length > 1 ? { main: parts[0], sub: parts.slice(1).join('-') } : { main: String(s || '').trim() || '其他', sub: '' };
+    }
+    function getTheme(cat1, main) {
+      if (main.includes('急救包')) return { icon: '🎒', bg: '#dc2626', border: '#fca5a5' };
+      if (main.includes('攜帶氧') || main.includes('氧氣')) return { icon: '🫁', bg: '#0284c7', border: '#7dd3fc' };
+      if (main.includes('ZOLL') || main.includes('電擊') || main.includes('心導管')) return { icon: '⚡', bg: '#d97706', border: '#fcd34d' };
+      if (cat1.includes('第三部') || main.includes('產包') || main.includes('燒燙傷') || main.includes('大傷')) return { icon: '📦', bg: '#7e22ce', border: '#d8b4fe' };
+      return { icon: '📋', bg: '#334155', border: '#cbd5e1' };
+    }
+    function shortName(n) {
+      if (n.includes('第一部')) return '1. 急救包/包紮';
+      if (n.includes('第二部')) return '2. 車上固定裝備';
+      if (n.includes('第三部')) return '3. 特殊急救套組';
+      return n;
     }
 
-    function quickFillAll() {
-      const currentTab = document.getElementById(`tabContent_${currentStep}`);
-      currentTab.querySelectorAll('.item-row[data-std]').forEach(row => {
-        const itemId = row.getAttribute('data-id');
-        const stdQty = parseInt(row.getAttribute('data-std'), 10);
-        const input = document.getElementById(`input_${itemId}`);
-        if (input && input.classList.contains('stepper-input')) {
-          input.value = stdQty;
-          input.classList.remove('val-low');
-        }
-        row.classList.remove('is-abnormal');
-        const drawer = document.getElementById(`drawer_${itemId}`);
-        if (drawer) drawer.style.display = 'none';
-      });
-
-      currentTab.querySelectorAll('.status-select').forEach(select => {
-        select.selectedIndex = 0; // 回復為第一項達標/正常
-        const row = select.closest('.item-row');
-        row.classList.remove('is-abnormal');
-        if (row.hasAttribute('data-mandatory')) {
-          row.style.borderLeftColor = '#059669';
-        }
-        const drawer = row.nextElementSibling;
-        if (drawer) drawer.style.display = 'none';
-      });
+    function itemMeta(item) {
+      const type = String(item.Input_Type || '').trim().toLowerCase();
+      const std = num(item.Standard_Qty), warn = num(item.Warning_Min);
+      const threshold = (warn !== null && warn > 0) ? warn : (std !== null && std > 0 ? std : null);
+      // 氣瓶壓力類（名稱含 氧/壓力/psi/鋼瓶/氣量，或 Input_Type 為 mandatory_input）：一律填實際數值
+      // 其他 mandatory（如電量）：選擇 達標 / 低於標準
+      const isPressure = /氧|壓力|psi|鋼瓶|瓶壓|氣量/i.test(String(item.Item_Name || ''));
+      const kind = type.includes('expiry') ? 'expiry'
+        : (type.includes('mandatory_input') || (type.includes('mandatory') && isPressure)) ? 'keynum'
+        : type.includes('mandatory') ? 'key'
+        : type.includes('qty') ? 'qty' : 'status';
+      // 數值類只用 Warning_Min 當警戒值（不拿 Standard_Qty 比較）
+      const alertMin = (warn !== null && warn > 0) ? warn : null;
+      return { kind, isKey: kind === 'key' || kind === 'keynum', std: std || 0, threshold: kind === 'keynum' ? alertMin : threshold };
     }
 
-    function toggleFilterMissing() {
-      isFilterMode = !isFilterMode;
-      document.getElementById('filterBtn').classList.toggle('active', isFilterMode);
-      document.querySelectorAll('.item-row').forEach(row => {
-        const isMandatory = row.hasAttribute('data-mandatory');
-        const isAbnormal = row.classList.contains('is-abnormal');
-        row.style.display = (isFilterMode && !isMandatory && !isAbnormal) ? 'none' : 'flex';
-      });
-    }
-
+    // ---------- 渲染 ----------
     function renderItems() {
-      const selectedVehicle = String(document.getElementById('vehicleSelect').value || '');
-      const stepNav = document.getElementById('stepNav');
-      const tabsContainer = document.getElementById('tabsContainer');
-      
-      stepNav.innerHTML = '';
-      tabsContainer.innerHTML = '';
-      currentStep = 0;
-
-      const filteredItems = initData.items.filter(item => {
+      state.step = 0;
+      state.items = state.data.items.filter(item => {
         const scope = String(item.Vehicle_Scope || 'ALL').trim();
-        if (scope === 'ALL' || scope === '') return true;
-        return scope.split(',').map(s => s.trim()).includes(selectedVehicle);
+        return scope === 'ALL' || scope === '' || scope.split(',').map(s => s.trim()).includes(state.vehicle);
       });
+      state.steps = [...new Set(state.items.map(i => i.Category_1))].filter(Boolean);
 
-      categories1List = [...new Set(filteredItems.map(i => i.Category_1))].filter(Boolean);
-      totalSteps = categories1List.length;
+      $('stepNav').innerHTML = state.steps.map((c, i) => `<button type="button" class="step-btn" data-step="${i}">${esc(shortName(c))}</button>`).join('');
 
-      categories1List.forEach((cat1, index) => {
-        const btn = document.createElement('button');
-        btn.className = `step-btn ${index === 0 ? 'active' : ''}`;
-        btn.id = `stepBtn_${index}`;
-        btn.innerText = getShortName(cat1);
-        btn.onclick = () => jumpToStep(index);
-        stepNav.appendChild(btn);
+      $('tabsContainer').innerHTML = state.steps.map((cat1, si) => {
+        const list = state.items.filter(i => i.Category_1 === cat1);
+        const html = String(cat1).includes('第二部') ? linearGroupHtml(cat1, list) : groupedHtml(cat1, list);
+        return `<div class="tab-content" id="tab_${si}">${html}</div>`;
+      }).join('');
 
-        const tabContent = document.createElement('div');
-        tabContent.className = `tab-content ${index === 0 ? 'active' : ''}`;
-        tabContent.id = `tabContent_${index}`;
-
-        const cat1Items = filteredItems.filter(i => i.Category_1 === cat1);
-
-        // 依 Category_2 主名稱分組 (例如: 急救包, 攜帶氧)
-        const mainCatMap = new Map();
-        cat1Items.forEach(item => {
-          const { main } = parseCat2(item.Category_2);
-          if (!mainCatMap.has(main)) {
-            mainCatMap.set(main, []);
-          }
-          mainCatMap.get(main).push(item);
-        });
-
-        mainCatMap.forEach((itemsInMain, mainCat) => {
-          const theme = getGroupTheme(cat1, mainCat);
-
-          const groupBox = document.createElement('div');
-          groupBox.className = 'group-box';
-          groupBox.style.borderColor = theme.borderColor;
-
-          const groupHeader = document.createElement('div');
-          groupHeader.className = 'group-header';
-          groupHeader.style.backgroundColor = theme.headerBg;
-          groupHeader.style.color = theme.headerColor;
-          groupHeader.innerHTML = `
-            <span>${theme.icon} ${mainCat}</span>
-            <span style="font-size:0.85rem; font-weight:normal; opacity:0.95;">完整內容物檢查</span>
-          `;
-          groupBox.appendChild(groupHeader);
-
-          const directItems = [];
-          const subMap = new Map();
-
-          // 區分直屬項目與子包項目
-          itemsInMain.forEach(item => {
-            const { sub } = parseCat2(item.Category_2);
-            if (!sub) {
-              directItems.push(item);
-            } else {
-              if (!subMap.has(sub)) {
-                subMap.set(sub, []);
-              }
-              subMap.get(sub).push(item);
-            }
-          });
-
-          // 1. 直屬器材（如車上固定器材、獨立包）按試算表順序放入
-          directItems.forEach(item => {
-            groupBox.appendChild(createItemRowElement(item));
-          });
-
-          // 2. 子包器材（如急救包內的血糖包、IV包）放入子外框
-          subMap.forEach((subItems, subName) => {
-            const subPackBox = document.createElement('div');
-            subPackBox.className = 'sub-pack-box';
-
-            const subHeader = document.createElement('div');
-            subHeader.className = 'sub-pack-header';
-            subHeader.innerHTML = `👝 內層小包：<strong>${subName}</strong>`;
-            subPackBox.appendChild(subHeader);
-
-            subItems.forEach(item => {
-              subPackBox.appendChild(createItemRowElement(item));
-            });
-
-            groupBox.appendChild(subPackBox);
-          });
-
-          tabContent.appendChild(groupBox);
-        });
-
-        tabsContainer.appendChild(tabContent);
-      });
-
-      updateStepUI();
+      state.items.forEach(it => evaluate(String(it.Item_ID)));
+      $('generalNote').value = '';
+      applyFilter();
+      updateStepUI(false);
     }
 
-    function updateStepUI() {
-      const contents = document.querySelectorAll('.tab-content');
-      contents.forEach((content, idx) => {
-        if (idx === currentStep) content.classList.add('active');
-        else content.classList.remove('active');
+    const subPackHtml = (sub, list) =>
+      `<div class="sub-pack"><div class="sub-pack-header">👝 內層小包：${esc(sub)}</div>${list.map(itemHtml).join('')}</div>`;
+
+    /** 第一、三部：依主包分卡片，小包收在主包內 */
+    function groupedHtml(cat1, list) {
+      const groups = new Map();
+      list.forEach(item => {
+        const { main, sub } = parseCat2(item.Category_2);
+        if (!groups.has(main)) groups.set(main, { direct: [], subs: new Map() });
+        const g = groups.get(main);
+        if (!sub) g.direct.push(item);
+        else { if (!g.subs.has(sub)) g.subs.set(sub, []); g.subs.get(sub).push(item); }
       });
-
-      const buttons = document.querySelectorAll('.step-btn');
-      buttons.forEach((btn, idx) => {
-        if (idx === currentStep) btn.classList.add('active');
-        else btn.classList.remove('active');
+      let html = '';
+      groups.forEach((g, main) => {
+        const th = getTheme(cat1, main);
+        html += `<div class="group-box" style="border-color:${th.border}">
+          <div class="group-header" style="background:${th.bg}">${th.icon} ${esc(main)}</div>
+          ${g.direct.map(itemHtml).join('')}
+          ${[...g.subs].map(([sub, l]) => subPackHtml(sub, l)).join('')}
+        </div>`;
       });
+      return html;
+    }
 
-      const prevBtn = document.getElementById('prevBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      const noteGroup = document.getElementById('generalNoteGroup');
+    /** 第二部：完全依試算表列順序（裝備、耗材混排），小包整包放在它第一次出現的位置 */
+    function linearGroupHtml(cat1, list) {
+      const blocks = [];
+      const subIndex = new Map();
+      list.forEach(item => {
+        const { main, sub } = parseCat2(item.Category_2);
+        if (!sub) { blocks.push({ item }); return; }
+        const key = main + '-' + sub;
+        if (!subIndex.has(key)) { subIndex.set(key, blocks.length); blocks.push({ sub, items: [] }); }
+        blocks[subIndex.get(key)].items.push(item);
+      });
+      return `<div class="group-box" style="border-color:#cbd5e1">
+        <div class="group-header" style="background:#334155">📋 ${esc(shortName(cat1).replace(/^\d+\.\s*/, ''))}</div>
+        ${blocks.map(b => b.item ? itemHtml(b.item) : subPackHtml(b.sub, b.items)).join('')}
+      </div>`;
+    }
 
-      if (currentStep === 0) {
-        prevBtn.style.display = 'none';
+    function itemHtml(item) {
+      const id = esc(item.Item_ID);
+      const m = itemMeta(item);
+      let control = '', tags = '';
+      if (m.kind === 'qty') {
+        tags = `<span class="tag tag-std">應備 ${m.std}</span>`;
+        control = `<div class="stepper">
+            <button type="button" class="btn-step" data-act="dec" aria-label="減少">−</button>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-input" data-field="value" value="${m.std}" aria-label="${esc(item.Item_Name)} 數量">
+            <button type="button" class="btn-step" data-act="inc" aria-label="增加">+</button></div>`;
+      } else if (m.kind === 'keynum') {
+        tags = `<span class="tag tag-key">⚠️ 必填數值</span>`;
+        control = `<input type="text" inputmode="decimal" class="num-input" data-field="value" placeholder="填數值" aria-label="${esc(item.Item_Name)} 實際數值">`;
+      } else if (m.kind === 'key') {
+        tags = `<span class="tag tag-key">⚠️ 關鍵</span>`;
+        control = `<select class="status-select" data-field="value"><option value="">-- 請選擇 --</option><option value="達標">✅ 達標</option><option value="低於標準">❌ 低於標準</option></select>`;
+      } else if (m.kind === 'expiry') {
+        tags = `<span class="tag tag-std">📅 效期</span>`;
+        control = `<input type="date" class="date-input" data-field="value" aria-label="${esc(item.Item_Name)} 效期">`;
       } else {
-        prevBtn.style.display = 'block';
+        control = `<select class="status-select" data-field="value"><option value="正常">✅ 正常 / 完整</option><option value="異常">❌ 異常 / 缺失</option></select>`;
       }
-
-      if (currentStep === totalSteps - 1) {
-        nextBtn.innerText = '🚀 完成並送出檢查單';
-        nextBtn.style.backgroundColor = '#10b981';
-        noteGroup.style.display = 'block';
-      } else {
-        const nextCatName = getShortName(categories1List[currentStep + 1]);
-        nextBtn.innerText = `下一步：${nextCatName} ➔`;
-        nextBtn.style.backgroundColor = 'var(--primary)';
-        noteGroup.style.display = 'none';
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const hint = item.Item_Hint ? `<div class="hint ${m.isKey ? 'key' : ''}">${m.isKey ? '📌 標準：' : ''}${esc(item.Item_Hint)}</div>` : '';
+      return `<div class="item ${m.isKey ? 'key' : ''}" data-id="${id}">
+        <div class="item-row">
+          <div class="item-left"><span class="item-name">${esc(item.Item_Name)}</span>${tags}${hint}<div class="verdict"></div></div>
+          <div class="item-right">${control}</div>
+        </div>
+        <div class="note-drawer"><input type="text" maxlength="300" data-field="note" placeholder="⚠️ 請填寫異常原因 / 處置（必填）"></div>
+      </div>`;
     }
 
-    function goToNextStep() {
-      if (currentStep === totalSteps - 1) {
-        submitCheck();
-      } else {
-        currentStep++;
-        updateStepUI();
-      }
-    }
+    // ---------- 判定（與後端邏輯一致） ----------
+    function evaluate(itemId) {
+      const el = document.querySelector(`.item[data-id="${CSS.escape(itemId)}"]`);
+      const item = state.items.find(i => String(i.Item_ID) === itemId);
+      if (!el || !item) return null;
+      const m = itemMeta(item);
+      const v = el.querySelector('[data-field="value"]').value.trim();
+      let abnormal = false, missing = false, verdict = '', color = '#059669';
 
-    function goToPrevStep() {
-      if (currentStep > 0) {
-        currentStep--;
-        updateStepUI();
-      }
-    }
-
-    function jumpToStep(targetStep) {
-      currentStep = targetStep;
-      updateStepUI();
-    }
-
-    function submitCheck() {
-      const selectedVehicle = String(document.getElementById('vehicleSelect').value || '');
-      const selectedUser = String(document.getElementById('userSelect').value || '');
-      
-      const filteredItems = initData.items.filter(item => {
-        const scope = String(item.Vehicle_Scope || 'ALL').trim();
-        if (scope === 'ALL' || scope === '') return true;
-        return scope.split(',').map(s => s.trim()).includes(selectedVehicle);
-      });
-
-      let payloadItems = [];
-
-      filteredItems.forEach(item => {
-        const typeStr = String(item.Input_Type || '').trim().toLowerCase();
-        const valInput = document.getElementById(`input_${item.Item_ID}`);
-        const noteInput = document.getElementById(`note_${item.Item_ID}`);
-        const val = valInput ? valInput.value : '';
-        const note = noteInput ? noteInput.value : '';
-
-        let isAbnormal = false;
-        if (typeStr.includes('mandatory')) {
-          if (val === '異常' || val.includes('低於標準')) isAbnormal = true;
-        } else if (typeStr.includes('qty')) {
-          if (parseFloat(val) < parseFloat(item.Warning_Min)) isAbnormal = true;
-        } else if (val === '異常') {
-          isAbnormal = true;
+      if (m.kind === 'qty') {
+        const n = num(v);
+        if (n === null) { missing = true; verdict = '請填數量'; }
+        else if (m.threshold !== null && n < m.threshold) { abnormal = true; verdict = `數量不足（${n} / 應備 ${m.std}）`; }
+        else verdict = '';
+      } else if (m.kind === 'key') {
+        if (!v) { missing = true; verdict = '⬅ 請選擇達標或低於標準'; }
+        else abnormal = v === '低於標準';
+      } else if (m.kind === 'keynum') {
+        const n = num(v);
+        if (v === '') { missing = true; verdict = '⬅ 必填實際數值'; }
+        else if (n === null) { missing = true; verdict = '請輸入數字'; }
+        else if (m.threshold !== null && n < m.threshold) { abnormal = true; verdict = `⚠️ 低於警戒值 ${m.threshold}，請填原因`; }
+      } else if (m.kind === 'expiry') {
+        if (!v) { missing = true; verdict = '請選擇效期'; }
+        else {
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          const days = Math.round((new Date(v + 'T00:00:00') - today) / 86400000);
+          const warn = state.data.expiryWarnDays || 30;
+          if (days < 0) { abnormal = true; verdict = `❌ 已過期 ${-days} 天`; }
+          else if (days <= warn) { abnormal = true; verdict = `⚠️ 剩 ${days} 天到期`; }
+          else verdict = `✅ 剩 ${days} 天`;
         }
+      } else {
+        abnormal = v === '異常';
+      }
 
-        payloadItems.push({
-          itemId: item.Item_ID,
-          itemName: item.Item_Name,
-          inputValue: val,
-          standardQty: item.Standard_Qty || '',
-          isAbnormal: isAbnormal,
-          itemNote: note
-        });
+      if (abnormal || missing) color = abnormal ? '#dc2626' : '#b45309';
+      el.classList.toggle('abnormal', abnormal);
+      el.classList.toggle('missing', missing && !abnormal);
+      const vd = el.querySelector('.verdict');
+      vd.textContent = verdict; vd.style.color = color;
+      const noteEl = el.querySelector('[data-field="note"]');
+      if (!abnormal) noteEl.classList.remove('need');
+      return { item, m, value: v, abnormal, missing, note: noteEl.value.trim(), el };
+    }
+
+    function collect() { return state.items.map(it => evaluate(String(it.Item_ID))).filter(Boolean); }
+
+    // ---------- 篩選 ----------
+    function applyFilter() {
+      $('filterBtn').classList.toggle('active', state.filter);
+      document.querySelectorAll('.item').forEach(el => {
+        const show = !state.filter || el.classList.contains('key') || el.classList.contains('abnormal') || el.classList.contains('missing');
+        el.classList.toggle('hidden', !show);
       });
+      document.querySelectorAll('.sub-pack').forEach(sp => sp.classList.toggle('hidden', !sp.querySelector('.item:not(.hidden)')));
+    }
 
+    // ---------- 步驟 ----------
+    function stepDone(si) {
+      const tab = $(`tab_${si}`);
+      return !!tab && !tab.querySelector('.item.missing') && ![...tab.querySelectorAll('.item.abnormal')].some(el => !el.querySelector('[data-field="note"]').value.trim());
+    }
+
+    function updateStepUI(scroll = true) {
+      document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === state.step));
+      document.querySelectorAll('.step-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === state.step);
+        b.classList.toggle('done', stepDone(i));
+        b.textContent = (stepDone(i) ? '✓ ' : '') + shortName(state.steps[i]);
+      });
+      const results = collect();
+      const abn = results.filter(r => r.abnormal).length;
+      const miss = results.filter(r => r.missing).length;
+      $('progressText').innerHTML = (miss ? `<span style="color:#b45309">未填 ${miss}</span>` : '<span style="color:#059669">✓ 必填已完成</span>') +
+        (abn ? `｜<span style="color:#dc2626">異常 ${abn}</span>` : '');
+
+      const last = state.step === state.steps.length - 1;
+      $('prevBtn').classList.toggle('hidden', state.step === 0);
+      $('generalNoteGroup').classList.toggle('hidden', !last);
+      const nb = $('nextBtn');
+      nb.classList.toggle('final', last);
+      nb.textContent = last ? '🚀 檢查並送出' : `下一步：${shortName(state.steps[state.step + 1] || '')} ➔`;
+      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /** 檢查某一步是否可以離開；回傳第一個問題 */
+    function findProblem(si) {
+      const tab = $(`tab_${si}`);
+      const res = collect().filter(r => tab.contains(r.el));
+      const miss = res.find(r => r.missing);
+      if (miss) return { el: miss.el, msg: `「${miss.item.Item_Name}」尚未填寫` };
+      const noNote = res.find(r => r.abnormal && !r.note);
+      if (noNote) { noNote.el.querySelector('[data-field="note"]').classList.add('need'); return { el: noNote.el, msg: `「${noNote.item.Item_Name}」異常，請填寫原因` }; }
+      return null;
+    }
+
+    function focusProblem(p, si) {
+      if (si !== undefined && si !== state.step) { state.step = si; updateStepUI(false); }
+      if (state.filter && p.el.classList.contains('hidden')) { state.filter = false; applyFilter(); }
+      p.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const target = p.el.closest('.group-box');
+      if (target) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
+      toast('⚠️ ' + p.msg, true);
+    }
+
+    function goNext() {
+      const p = findProblem(state.step);
+      if (p) { focusProblem(p); return; }
+      if (state.step === state.steps.length - 1) openSummary();
+      else { state.step++; updateStepUI(); }
+    }
+
+    // ---------- 草稿 ----------
+    let draftTimer;
+    function scheduleDraft() { state.dirty = true; clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
+    function saveDraft() {
+      if (!state.vehicle || !state.items.length || !state.dirty) return;
+      const values = {};
+      document.querySelectorAll('.item').forEach(el => {
+        const o = {};
+        el.querySelectorAll('[data-field]').forEach(f => o[f.dataset.field] = f.value);
+        values[el.dataset.id] = o;
+      });
+      lsSet(LS.draft + state.vehicle, JSON.stringify({
+        savedAt: Date.now(), values, step: state.step, generalNote: $('generalNote').value
+      }));
+    }
+    function restoreDraft() {
+      const raw = lsGet(LS.draft + state.vehicle);
+      if (!raw) return false;
+      let d; try { d = JSON.parse(raw); } catch (e) { return false; }
+      if (!d || Date.now() - d.savedAt > DRAFT_MAX_AGE) { lsDel(LS.draft + state.vehicle); return false; }
+      Object.entries(d.values || {}).forEach(([id, o]) => {
+        const el = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+        if (!el) return;
+        Object.entries(o).forEach(([f, v]) => { const inp = el.querySelector(`[data-field="${f}"]`); if (inp) inp.value = v; });
+        evaluate(id);
+      });
+      state.step = Math.min(d.step || 0, state.steps.length - 1);
+      $('generalNote').value = d.generalNote || '';
+      applyFilter();
+      updateStepUI(false);
+      return true;
+    }
+
+    // ---------- 送出 ----------
+    function openSummary() {
+      if (!$('userSelect').value) { needChecker(); return; }
+      for (let si = 0; si < state.steps.length; si++) {
+        const p = findProblem(si);
+        if (p) { focusProblem(p, si); return; }
+      }
+      const res = collect();
+      const abn = res.filter(r => r.abnormal);
+      const keys = res.filter(r => r.m.isKey && !r.abnormal);
+      $('summaryBody').innerHTML = `
+        <div class="sum-line">🚑 車輛：${esc(state.vehicle)}</div>
+        <div class="sum-line">👤 清點同仁：${esc($('userSelect').value)}</div>
+        <div class="sum-line">📦 共 ${res.length} 項，<span style="color:${abn.length ? '#dc2626' : '#059669'}">異常 ${abn.length} 項</span></div>
+        ${keys.length ? `<div class="sum-line" style="margin-top:10px;">📊 關鍵數據：</div>${keys.map(r => `<div style="font-size:.95rem; margin:2px 0 2px 8px;">• ${esc(r.item.Item_Name)}：<b>${esc(r.value)}</b></div>`).join('')}` : ''}
+        ${abn.length ? `<div class="sum-line" style="margin-top:10px; color:#991b1b;">🚨 異常項目（將自動列入待補充）：</div>` +
+          abn.map(r => `<div class="sum-abn"><b>${esc(r.item.Item_Name)}</b>：${esc(r.value)}<br><span style="color:#475569;">${esc(r.note)}</span></div>`).join('') : ''}
+      `;
+      $('toast').className = 'toast';
+      $('modalBg').classList.add('show');
+    }
+
+    async function submitCheck() {
+      if (state.submitting) return;
+      state.submitting = true;
+      $('modalSubmit').disabled = true;
+      const res = collect();
       const payload = {
-        vehicleName: selectedVehicle,
-        checker: selectedUser,
-        generalNote: document.getElementById('generalNote').value,
-        items: payloadItems
+        vehicleName: state.vehicle,
+        checker: $('userSelect').value,
+        generalNote: $('generalNote').value.trim(),
+        items: res.map(r => ({
+          itemId: r.item.Item_ID,
+          itemName: r.item.Item_Name,
+          inputValue: r.value,
+          standardQty: r.m.kind === 'keynum' ? (r.m.threshold ?? '') : (r.item.Standard_Qty || ''),
+          isAbnormal: r.abnormal,
+          itemNote: r.note
+        }))
       };
-
-      document.getElementById('loading').style.display = 'flex';
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({
-          action: 'submitCheck',
-          sessionToken: currentSessionToken,
-          honeypot: document.getElementById('website_hp').value,
-          payload: payload
-        })
-      })
-      .then(res => res.json())
-      .then(res => {
-        document.getElementById('loading').style.display = 'none';
-        if (res.success) {
-          alert("✅ 每日檢查單送出成功！單號：" + res.checkId);
-          location.reload();
-        } else {
-          alert(res.error);
-        }
-      })
-      .catch(err => {
-        document.getElementById('loading').style.display = 'none';
-        alert("網路連線錯誤，請重試！");
-        console.error(err);
-      });
+      $('modalBg').classList.remove('show');
+      showLoading('送出中，請勿關閉頁面...');
+      const out = await api('POST', { action: 'submitCheck', sessionToken: state.token, honeypot: $('website_hp').value, payload });
+      state.submitting = false;
+      $('modalSubmit').disabled = false;
+      if (!out.success) {
+        hideLoading();
+        toast(out.error || '送出失敗', true);
+        if (String(out.error).includes('逾時')) setTimeout(() => location.reload(), 2500);
+        return;
+      }
+      lsDel(LS.draft + state.vehicle);
+      state.dirty = false;
+      $('loading').querySelector('.spinner').classList.add('hidden');
+      $('loadingText').innerHTML = `✅ 送出成功！<br><span style="font-size:.95rem; color:#334155;">單號 ${esc(out.checkId)}` +
+        (out.abnormalCount ? `<br>異常 ${out.abnormalCount} 項已列入待補充` : '') + `</span>`;
+      $('retryBtn').textContent = '完成，回到首頁';
+      $('retryBtn').classList.remove('hidden');
+      $('retryBtn').onclick = () => location.reload();
     }
+
+    // ---------- 事件 ----------
+    $('retryBtn').onclick = loadInit;
+    $('vehicleSelect').addEventListener('change', () => onVehicleChange(false));
+    $('userSelect').addEventListener('change', e => { lsSet(LS.user, e.target.value); $('userGroup').classList.remove('need'); });
+    $('filterBtn').addEventListener('click', () => { state.filter = !state.filter; applyFilter(); });
+    $('nextBtn').addEventListener('click', goNext);
+    $('prevBtn').addEventListener('click', () => { if (state.step > 0) { state.step--; updateStepUI(); } });
+    $('stepNav').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) { state.step = +b.dataset.step; updateStepUI(); } });
+    $('issueList').addEventListener('click', e => { const b = e.target.closest('[data-issue]'); if (b) resolveIssue(b.dataset.issue, b.dataset.name); });
+    $('modalCancel').addEventListener('click', () => $('modalBg').classList.remove('show'));
+    $('modalSubmit').addEventListener('click', submitCheck);
+    $('generalNote').addEventListener('input', scheduleDraft);
+
+    const tabs = $('tabsContainer');
+    tabs.addEventListener('click', e => {
+      const step = e.target.closest('[data-act]');
+      if (step) {
+        const el = step.closest('.item');
+        const inp = el.querySelector('[data-field="value"]');
+        inp.value = Math.max(0, (num(inp.value) || 0) + (step.dataset.act === 'inc' ? 1 : -1));
+        evaluate(el.dataset.id); updateStepUI(false); scheduleDraft();
+        return;
+      }
+    });
+    const onField = e => {
+      const el = e.target.closest('.item');
+      if (!el) return;
+      evaluate(el.dataset.id);
+      updateStepUI(false); scheduleDraft();
+    };
+    tabs.addEventListener('input', onField);
+    tabs.addEventListener('change', onField);
+    tabs.addEventListener('focusin', e => { if (e.target.classList.contains('qty-input') || e.target.classList.contains('num-input')) e.target.select(); });
+
+    window.addEventListener('pagehide', saveDraft);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+    loadInit();
   </script>
 </body>
 </html>

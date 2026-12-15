@@ -2,426 +2,319 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
   <title>每日救護車檢查 - 幹部簽核後台</title>
   <style>
-    :root {
-      --primary: #1e3a8a;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-    }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 12px; }
-    .header { background: #0f172a; color: white; padding: 16px; border-radius: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 1.35rem; }
-    .header p { margin: 4px 0 0 0; font-size: 0.9rem; opacity: 0.85; }
+    :root { --primary: #1e3a8a; --bg: #f8fafc; --border: #cbd5e1; --text: #0f172a; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text);
+      margin: 0; padding: 12px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .header { background: #0f172a; color: #fff; padding: 16px; border-radius: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header h1 { margin: 0; font-size: 1.3rem; }
+    .header p { margin: 4px 0 0; font-size: .9rem; opacity: .85; }
+    .header a, .header button { color: #fff; background: rgba(255,255,255,.18); border: none; padding: 8px 12px; border-radius: 8px;
+      font-weight: 800; font-size: .9rem; text-decoration: none; white-space: nowrap; cursor: pointer; }
 
-    .card { background: white; padding: 16px; border-radius: 12px; border: 1.5px solid var(--border); margin-bottom: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-    .card-title { font-weight: 900; font-size: 1.3rem; color: #1e3a8a; }
-    .card-sub { font-size: 1.05rem; color: #334155; font-weight: 600; margin: 6px 0 10px 0; }
-    
-    /* 🔍 大字體關鍵數據盒 */
-    .metrics-box {
-      background: #f1f5f9;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin: 10px 0;
-      font-size: 1.1rem;
-      border-left: 5px solid #3b82f6;
-    }
-    .metrics-title { font-weight: 900; color: #1e3a8a; font-size: 1.15rem; margin-bottom: 8px; }
-    .metric-item { margin: 6px 0; color: #0f172a; font-weight: 700; font-size: 1.1rem; line-height: 1.4; }
-    
-    .badge-danger { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-size: 0.95rem; font-weight: 800; }
-    .badge-warning { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 0.95rem; font-weight: 800; }
-    
-    .btn-approve { background: #10b981; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; float: right; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .btn-resolve { background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: 800; }
-    .btn-unlock { background: #8b5cf6; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
-    
-    .section-header { font-weight: 900; font-size: 1.25rem; margin: 20px 0 10px 4px; color: #0f172a; }
-    
-    label { font-weight: 800; display: block; margin-bottom: 8px; font-size: 1.1rem; }
-    select { width: 100%; padding: 12px; font-size: 1.1rem; font-weight: 700; border-radius: 8px; border: 1.5px solid var(--border); box-sizing: border-box; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; border: 1.5px solid var(--border); margin-bottom: 14px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-weight: 900; font-size: 1.25rem; color: #1e3a8a; }
+    .card-sub { font-size: 1rem; color: #334155; font-weight: 600; margin: 6px 0; }
+    .section-header { font-weight: 900; font-size: 1.2rem; margin: 22px 0 10px 4px; display: flex; align-items: center; gap: 8px; }
+    .count { background: #e2e8f0; color: #334155; border-radius: 12px; padding: 1px 10px; font-size: .9rem; }
 
-    .spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid #cbd5e1;
-      border-top: 3px solid #1e3a8a;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+    .metrics { background: #f1f5f9; border-radius: 10px; padding: 10px 14px; margin: 10px 0; border-left: 5px solid #3b82f6; }
+    .metrics.bad { border-left-color: #ef4444; background: #fef2f2; }
+    .metrics-title { font-weight: 900; color: #1e3a8a; margin-bottom: 6px; }
+    .metric { margin: 5px 0; font-weight: 700; font-size: 1.05rem; line-height: 1.4; }
+    .metric .note { color: #64748b; font-weight: 500; font-size: .95rem; }
 
-    .loading-flex {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #334155;
-      font-size: 1.05rem;
-      font-weight: 700;
-      padding: 10px 4px;
-    }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: .9rem; font-weight: 800; white-space: nowrap; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-green { background: #d1fae5; color: #065f46; }
+    .b-gray { background: #e2e8f0; color: #334155; }
+
+    button.act { border: none; padding: 10px 16px; border-radius: 8px; font-weight: 900; font-size: 1rem; cursor: pointer; color: #fff; white-space: nowrap; }
+    button.act:disabled { opacity: .5; }
+    .btn-approve { background: #10b981; }
+    .btn-resolve { background: #3b82f6; }
+    .btn-main { background: var(--primary); width: 100%; padding: 14px; font-size: 1.1rem; }
+
+    label { font-weight: 800; display: block; margin: 0 0 8px; font-size: 1.05rem; }
+    select, input { width: 100%; padding: 12px; font-size: 1.1rem; font-weight: 700; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-family: inherit; }
+
+    .today { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 1rem; border: 1.5px solid; }
+    .chip.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .chip.no { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+    details summary { cursor: pointer; font-weight: 800; color: #475569; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .95rem; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    th { color: #6b21a8; border-bottom: 2px solid #e9d5ff; }
+    tr.abn td { background: #fef2f2; }
+
+    .loading-flex { display: flex; align-items: center; gap: 10px; color: #334155; font-size: 1.05rem; font-weight: 700; padding: 10px 4px; }
+    .spinner { width: 20px; height: 20px; border: 3px solid #cbd5e1; border-top-color: #1e3a8a; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .err { color: #b91c1c; font-weight: 800; margin-top: 10px; min-height: 1.2em; }
+    .empty { color: #64748b; font-size: 1.05rem; font-weight: bold; }
+    .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 1000; max-width: 92vw; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .toast.e { background: #b91c1c; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
   <div class="header">
     <div>
-      <h1>🛡️ 救護檢查 - 幹部審核後台</h1>
-      <p>每日簽核與缺失補充追蹤</p>
+      <h1>🛡️ 救護檢查 - 幹部後台</h1>
+      <p id="whoami">每日簽核與缺失追蹤</p>
     </div>
-    <button class="btn-unlock" onclick="unlockManagerMode()">🔒 管理者功能</button>
+    <a href="index.html" id="backLink">🚑 回填寫頁</a>
+    <button type="button" id="logoutBtn" class="hidden">登出</button>
   </div>
 
-  <div class="card" style="margin-bottom:16px;">
-    <label>選擇簽核幹部：</label>
-    <select id="reviewerSelect">
-      <option value="">⏳ 載入幹部名單中...</option>
-    </select>
+  <!-- 登入 -->
+  <div id="loginView" class="card">
+    <label for="reviewerSelect">簽核幹部</label>
+    <select id="reviewerSelect"><option value="">⏳ 載入幹部名單中...</option></select>
+    <label for="pinInput" style="margin-top:14px;">PIN 碼</label>
+    <input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" placeholder="請輸入 PIN">
+    <button type="button" id="loginBtn" class="act btn-main" style="margin-top:16px;">🔓 登入</button>
+    <div class="err" id="loginErr"></div>
   </div>
 
-  <div class="section-header">📌 待簽核清單</div>
-  <div id="recordsContainer">
-    <div class="loading-flex"><div class="spinner"></div> 正在讀取簽核單...</div>
-  </div>
+  <!-- 主畫面 -->
+  <div id="mainView" class="hidden">
+    <div class="section-header">📅 今日檢查狀況</div>
+    <div class="card"><div class="today" id="todayBox"></div></div>
 
-  <div class="section-header">🚨 待處置與待追蹤缺失項目</div>
-  <div id="issuesContainer">
-    <div class="loading-flex"><div class="spinner"></div> 正在讀取缺失項目...</div>
-  </div>
+    <div class="section-header">📌 待簽核 <span class="count" id="recCount">0</span></div>
+    <div id="recordsContainer"></div>
 
-  <div id="managerAuditArea" style="display: none; margin-top: 24px; border-top: 2px dashed #cbd5e1; padding-top: 16px;">
-    <div class="section-header" style="color: #6b21a8; font-size: 1.2rem;">👑 管理者專屬：歷史數據明細稽核</div>
-    <div class="card" style="background: #faf5ff; border-color: #d8b4fe;">
-      <label style="color: #581c87;">選取歷史檢查單號進行稽核：</label>
-      <select id="historyCheckSelect" style="border-color: #c084fc;" onchange="viewCheckDetail()">
-        <option value="">-- 請選擇欲稽核的歷史單號 --</option>
-      </select>
-      <div id="historyDetailBox" style="margin-top:12px;"></div>
+    <div class="section-header">🚨 待補充缺件（追蹤用，由隊員補齊後自行結案）<span class="count" id="issCount">0</span></div>
+    <div id="issuesContainer"></div>
+
+    <div class="section-header" style="color:#6b21a8;">🗂️ 歷史檢查單稽核</div>
+    <div class="card" style="background:#faf5ff; border-color:#d8b4fe;">
+      <select id="historySelect" style="border-color:#c084fc;"><option value="">-- 點此載入歷史單號 --</option></select>
+      <div id="historyDetail"></div>
     </div>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyBXwfnayjato5donoxrdOUVtv45EihyOU1tYxq8Nix2DsB6AtRBEP1pu4ohc4lrRs_0A/exec";
-    const MANAGER_PIN = "1199"; 
-    
-    let allHistoricalRecords = [];
-    let itemLookupMap = {}; // Item_ID -> Item_Name
-    let itemTypeMap = {};   // Item_ID -> Input_Type
+    const SS_KEY = 'sf119_admin';
+    const $ = id => document.getElementById(id);
+    let session = null;
+    let historyLoaded = false;
 
-    const METRIC_KEYWORDS = ['電量', '氣壓', '壓力', '磅數', 'psi', 'zoll', '主氧', '副氧', '車載氧', '攜帶氧', '鋼瓶', '瓶壓'];
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    let tt;
+    function toast(msg, isErr) {
+      const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' e' : '');
+      clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', 3200);
+    }
+    const loadingHtml = txt => `<div class="loading-flex"><div class="spinner"></div>${txt}</div>`;
 
-    window.onload = function() {
-      loadInitData();
-      loadPendingData();
-    };
-
-    function loadInitData() {
-      fetch(`${GAS_API_URL}?action=getInitData&_t=${Date.now()}`)
-        .then(res => res.json())
-        .then(res => {
-          if (res.success && res.data) {
-            if (res.data.items) {
-              res.data.items.forEach(i => {
-                const id = String(i.Item_ID || i.itemId || '').trim();
-                const name = i.Item_Name || i.itemName || '';
-                const type = i.Input_Type || i.inputType || '';
-                if (id) {
-                  if (name) itemLookupMap[id] = name;
-                  if (type) itemTypeMap[id] = type;
-                }
-              });
-              
-              if (allHistoricalRecords.length > 0) {
-                renderRecords(allHistoricalRecords);
-              }
-            }
-
-            if (res.data.users) {
-              const select = document.getElementById('reviewerSelect');
-              const reviewers = res.data.users.filter(u => String(u.Role).trim() === 'reviewer');
-              const list = reviewers.length > 0 ? reviewers : res.data.users;
-              select.innerHTML = '<option value="">-- 請選擇簽核幹部 --</option>' + 
-                list.map(u => `<option value="${u.User_Name}">${u.User_Name}</option>`).join('');
-            }
-          }
-        })
-        .catch(err => {
-          document.getElementById('reviewerSelect').innerHTML = '<option value="">⚠️ 載入失敗，請重試</option>';
-        });
+    async function call(body) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
+      try {
+        const res = await fetch(body.GET ? `${GAS_API_URL}?action=${body.GET}&_t=${Date.now()}` : GAS_API_URL,
+          body.GET ? { signal: ctrl.signal } : { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctrl.signal });
+        return await res.json();
+      } catch (e) {
+        return { success: false, error: e.name === 'AbortError' ? '連線逾時，請重試' : '網路連線錯誤，請重試' };
+      } finally { clearTimeout(timer); }
     }
 
-    function parseItemName(d) {
-      if (!d) return "器材項目";
-      const itemId = String(d.Item_ID || d.itemId || d.ItemID || '').trim();
-      if (itemId && itemLookupMap[itemId]) return itemLookupMap[itemId];
+    /** 幹部 API：自動帶 token，逾時自動回登入畫面 */
+    async function adminCall(action, payload) {
+      const res = await call({ action, adminToken: session && session.token, payload: payload || {} });
+      if (!res.success && res.authExpired) { logout('登入已逾時，請重新輸入 PIN'); }
+      return res;
+    }
 
-      for (let key in d) {
-        const cleanKey = key.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (cleanKey === 'itemname' || cleanKey === 'item' || key.includes('項目') || key.includes('名稱') || key.includes('器材')) {
-          if (d[key] && String(d[key]).trim() !== '' && d[key] !== 'undefined') return d[key];
-        }
+    // ---------- 登入 ----------
+    async function loadReviewers() {
+      const res = await call({ GET: 'getInitData' });
+      const sel = $('reviewerSelect');
+      if (!res.success) { sel.innerHTML = '<option value="">⚠️ 載入失敗，請重新整理</option>'; return; }
+      const users = res.data.users || [];
+      const reviewers = users.filter(u => String(u.Role).trim() === 'reviewer');
+      const list = reviewers.length ? reviewers : users;
+      sel.innerHTML = '<option value="">-- 請選擇 --</option>' + list.map(u => `<option value="${esc(u.User_Name)}">${esc(u.User_Name)}</option>`).join('');
+      try { const last = localStorage.getItem('sf119_reviewer'); if (last) sel.value = last; } catch (e) {}
+    }
+
+    async function login() {
+      const reviewer = $('reviewerSelect').value;
+      const pin = $('pinInput').value.trim();
+      if (!reviewer) { $('loginErr').textContent = '請選擇簽核幹部'; return; }
+      if (!pin) { $('loginErr').textContent = '請輸入 PIN'; return; }
+      $('loginBtn').disabled = true; $('loginErr').textContent = '';
+      const res = await call({ action: 'adminLogin', payload: { reviewer, pin } });
+      $('loginBtn').disabled = false;
+      if (!res.success) { $('loginErr').textContent = res.error; $('pinInput').value = ''; return; }
+      session = { token: res.data.token, reviewer: res.data.reviewer, exp: Date.now() + res.data.expiresIn * 1000 };
+      try { sessionStorage.setItem(SS_KEY, JSON.stringify(session)); localStorage.setItem('sf119_reviewer', reviewer); } catch (e) {}
+      $('pinInput').value = '';
+      enterMain();
+    }
+
+    function logout(msg) {
+      session = null;
+      try { sessionStorage.removeItem(SS_KEY); } catch (e) {}
+      $('mainView').classList.add('hidden'); $('loginView').classList.remove('hidden');
+      $('logoutBtn').classList.add('hidden'); $('backLink').classList.remove('hidden');
+      $('whoami').textContent = '每日簽核與缺失追蹤';
+      $('loginErr').textContent = msg || '';
+      historyLoaded = false;
+      if ($('reviewerSelect').options.length <= 1) loadReviewers();
+    }
+
+    function enterMain() {
+      $('loginView').classList.add('hidden'); $('mainView').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden'); $('backLink').classList.add('hidden');
+      $('whoami').textContent = `👤 ${session.reviewer}（登入中）`;
+      loadPending();
+    }
+
+    // ---------- 待簽核 / 缺失 ----------
+    async function loadPending() {
+      $('recordsContainer').innerHTML = loadingHtml('正在讀取簽核單...');
+      $('issuesContainer').innerHTML = loadingHtml('正在讀取缺失項目...');
+      const res = await adminCall('getPendingData');
+      if (!res.success) {
+        if (!res.authExpired) $('recordsContainer').innerHTML = `<div class="card err">⚠️ ${esc(res.error)} <button class="act btn-resolve" onclick="loadPending()">重試</button></div>`;
+        $('issuesContainer').innerHTML = '';
+        return;
       }
-      const values = Object.values(d);
-      if (values[2] && String(values[2]).trim() !== '' && values[2] !== 'undefined') return values[2];
-      return "器材項目";
+      renderToday(res.data.todayStatus || []);
+      renderRecords(res.data.records || []);
+      renderIssues(res.data.issues || []);
     }
 
-    function parseInputValue(d) {
-      if (!d) return "";
-      for (let key in d) {
-        const cleanKey = key.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (cleanKey === 'inputvalue' || cleanKey === 'value' || key.includes('數值') || key.includes('填寫')) {
-          if (d[key] !== undefined) return d[key];
-        }
-      }
-      const values = Object.values(d);
-      return values[3] !== undefined ? values[3] : (d.Input_Value || d.inputValue || "");
+    function renderToday(list) {
+      $('todayBox').innerHTML = list.length ? list.map(v => v.checked
+        ? `<span class="chip ok">✅ ${esc(v.vehicle)}　${esc(v.lastTime)}</span>`
+        : `<span class="chip no">⏳ ${esc(v.vehicle)}　尚未檢查</span>`).join('') : '<span class="empty">無啟用車輛</span>';
     }
 
-    function isMetricItem(itemName) {
-      if (!itemName) return false;
-      const lowerName = String(itemName).toLowerCase();
-      return METRIC_KEYWORDS.some(kw => lowerName.includes(kw));
-    }
-
-    function isAbnormalItem(d, val) {
-      const abnormalStr = String(d.Is_Abnormal || d.isAbnormal || '').toUpperCase().trim();
-      if (abnormalStr === 'TRUE' || abnormalStr === '1') return true;
-
-      const valStr = String(val || '').trim();
-      if (valStr === '異常' || valStr.includes('異常') || valStr.includes('缺失') || valStr.includes('低於')) return true;
-
-      return false;
-    }
-
-    function loadPendingData() {
-      fetch(`${GAS_API_URL}?action=getPendingData&_t=${Date.now()}`)
-        .then(res => res.json())
-        .then(res => {
-          if(res.success && res.data) {
-            allHistoricalRecords = res.data.records || [];
-            renderRecords(allHistoricalRecords);
-            renderIssues(res.data.issues || []);
-          }
-        })
-        .catch(err => {
-          console.error("載入失敗：", err);
-          document.getElementById('recordsContainer').innerHTML = '<div class="card" style="color:#ef4444; font-weight:bold;">⚠️ 讀取失敗！請刷新網頁重試。</div>';
-        });
+    function detailLine(d) {
+      const mark = d.abnormal ? ' <span class="badge b-red">異常</span>' : '';
+      const std = d.isKey && d.std ? ` <span style="color:#64748b; font-size:.9rem;">(標準 ≥ ${esc(d.std)})</span>` : '';
+      const note = d.note ? `<div class="note">└ ${esc(d.note)}</div>` : '';
+      return `<div class="metric">• <strong>${esc(d.itemName)}</strong>：${esc(d.value)}${std}${mark}${note}</div>`;
     }
 
     function renderRecords(records) {
-      const container = document.getElementById('recordsContainer');
-      if (!records || records.length === 0) {
-        container.innerHTML = '<div class="card" style="color:#64748b; font-size:1.1rem; font-weight:bold;">🎉 目前沒有待簽核的檢查單！</div>';
-        return;
-      }
-
-      container.innerHTML = records.map(r => {
-        let timeDisplay = String(r.Timestamp || '');
-        if (timeDisplay.includes('T')) {
-          timeDisplay = timeDisplay.replace('T', ' ').substring(0, 19);
-        }
-
-        let metricsHtml = '';
-        if (r.details && r.details.length > 0) {
-          // 精準篩選：1. mandatory_number 2. 名稱包含關鍵字 3. 異常項目
-          const keyDetails = r.details.filter(d => {
-            const itemId = String(d.Item_ID || d.itemId || d.ItemID || '').trim();
-            const inputType = itemTypeMap[itemId] || d.Input_Type || d.inputType || '';
-            const name = parseItemName(d);
-            const val = parseInputValue(d);
-
-            const abnormal = isAbnormalItem(d, val);
-            const isMandatory = (inputType === 'mandatory_number') || isMetricItem(name);
-
-            return abnormal || isMandatory;
-          });
-
-          if (keyDetails.length > 0) {
-            const detailList = keyDetails.map(d => {
-              const name = parseItemName(d);
-              const val = parseInputValue(d);
-              const abnormal = isAbnormalItem(d, val);
-              const note = d.Item_Note || d.itemNote || '';
-
-              const mark = abnormal ? ' ⚠️<span style="color:#ef4444; font-weight:bold;">(缺失/低於標準)</span>' : '';
-              const noteText = note ? ` <span style="color:#64748b; font-weight:normal;">[備註: ${note}]</span>` : '';
-              return `<div class="metric-item">• <strong>${name}</strong>: ${val}${mark}${noteText}</div>`;
-            }).join('');
-
-            metricsHtml = `
-              <div class="metrics-box">
-                <div class="metrics-title">📊 關鍵數據 (電量/氣壓) 與報欠缺失明細：</div>
-                ${detailList}
-              </div>
-            `;
-          }
-        }
-
-        return `
-          <div class="card">
-            <button class="btn-approve" onclick="approveCheck('${r.Check_ID}')">✅ 批准簽核</button>
-            <div class="card-title">${r.Vehicle_Name} 救護車</div>
-            <div class="card-sub">清點同仁：${r.Checker} | 時間：${timeDisplay}</div>
-            ${metricsHtml}
-            <div style="font-size:1rem; color:#334155; font-weight:600; margin-top:6px;">整體備註：${r.General_Note || '無'}</div>
+      $('recCount').textContent = records.length;
+      if (!records.length) { $('recordsContainer').innerHTML = '<div class="card empty">🎉 目前沒有待簽核的檢查單！</div>'; return; }
+      $('recordsContainer').innerHTML = records.map(r => {
+        const det = r.details || [];
+        const abn = det.filter(d => d.abnormal);
+        const key = det.filter(d => d.isKey && !d.abnormal);
+        return `<div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-title">${esc(r.Vehicle_Name)} 救護車</div>
+              <div class="card-sub">👤 ${esc(r.Checker)}　🕒 ${esc(r.Timestamp)}</div>
+              <span class="badge ${abn.length ? 'b-red' : 'b-green'}">${abn.length ? `異常 ${abn.length} 項` : '全部正常'}</span>
+              <span class="badge b-gray">共 ${det.length} 項</span>
+            </div>
+            <button type="button" class="act btn-approve" data-approve="${esc(r.Check_ID)}">✅ 簽核</button>
           </div>
-        `;
+          ${abn.length ? `<div class="metrics bad"><div class="metrics-title" style="color:#991b1b;">🚨 異常 / 缺件</div>${abn.map(detailLine).join('')}</div>` : ''}
+          ${key.length ? `<div class="metrics"><div class="metrics-title">📊 關鍵數據</div>${key.map(detailLine).join('')}</div>` : ''}
+          <div class="card-sub">📝 整體備註：${esc(r.General_Note || '無')}</div>
+          ${det.length ? `<details><summary>查看完整 ${det.length} 項明細</summary>${detailTable(det)}</details>` : ''}
+        </div>`;
       }).join('');
+    }
+
+    function detailTable(det) {
+      return `<table><thead><tr><th>器材</th><th>數據</th><th>判定</th><th>備註</th></tr></thead><tbody>` +
+        det.map(d => `<tr class="${d.abnormal ? 'abn' : ''}"><td><b>${esc(d.itemName)}</b></td><td style="color:#1e3a8a; font-weight:800;">${esc(d.value)}</td>
+          <td>${d.abnormal ? '<span style="color:#ef4444; font-weight:bold;">⚠️ 異常</span>' : '<span style="color:#10b981; font-weight:bold;">✅</span>'}</td>
+          <td style="color:#475569;">${esc(d.note || '')}</td></tr>`).join('') + `</tbody></table>`;
     }
 
     function renderIssues(issues) {
-      const container = document.getElementById('issuesContainer');
-      if (!issues || issues.length === 0) {
-        container.innerHTML = '<div class="card" style="color:#64748b; font-size:1.1rem; font-weight:bold;">✅ 目前無缺件或待處置項目！</div>';
-        return;
-      }
-
-      container.innerHTML = issues.map(i => {
-        const name = parseItemName(i);
-        const status = String(i.Status || '').trim();
-        const isReplenished = status.includes('已補充');
-
-        const badgeHtml = isReplenished 
-          ? `<span class="badge-warning">🟡 同仁已回報補充（待幹部確認）</span>` 
-          : `<span class="badge-danger">🔴 尚未補充</span>`;
-
-        const logInfo = i.Resolved_By ? `<div style="font-size:0.95rem; color:#4338ca; font-weight:700; margin-top:6px;">📌 ${i.Resolved_By}</div>` : '';
-
-        return `
-          <div class="card" style="${isReplenished ? 'border-left: 6px solid #f59e0b;' : 'border-left: 6px solid #ef4444;'}">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <strong style="color:#1e3a8a; font-size:1.2rem;">[${i.Vehicle_Name}] ${name}</strong>
-                <div style="margin-top:6px;">${badgeHtml}</div>
-              </div>
-              <button class="btn-resolve" onclick="resolveIssue('${i.Issue_ID}')">✅ 確認結案</button>
+      $('issCount').textContent = issues.length;
+      if (!issues.length) { $('issuesContainer').innerHTML = '<div class="card empty">✅ 目前無缺件或待處置項目！</div>'; return; }
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const daysOpen = d => { const t = new Date(String(d).replace(/-/g, '/')); return isNaN(t) ? 0 : Math.round((today - t) / 86400000); };
+      $('issuesContainer').innerHTML = issues.map(i => `
+        <div class="card" style="border-left:6px solid #ef4444;">
+          <div class="card-top">
+            <div>
+              <strong style="color:#1e3a8a; font-size:1.15rem;">[${esc(i.Vehicle_Name)}] ${esc(i.Item_Name)}</strong>
+              <div class="card-sub">現有：<b>${esc(i.Actual_Qty)}</b>${i.Standard_Qty ? `（標準 ${esc(i.Standard_Qty)}）` : ''}　📅 ${esc(i.Date)}${daysOpen(i.Date) >= 1 ? ` <span class="badge b-red">已 ${daysOpen(i.Date)} 天未補</span>` : ''}</div>
+              <div class="card-sub" style="color:#991b1b;">原因：${esc(i.Unresolved_Reason)}</div>
             </div>
-            <div class="card-sub" style="margin-top:8px;">現有數值：<strong>${i.Actual_Qty}</strong> (標準：${i.Standard_Qty}) | 缺件原因：${i.Unresolved_Reason}</div>
-            ${logInfo}
           </div>
-        `;
-      }).join('');
+        </div>`).join('');
     }
 
-    function unlockManagerMode() {
-      const pwd = prompt("🔐 請輸入管理者解鎖 PIN 碼：");
-      if (pwd === MANAGER_PIN) {
-        alert("✅ 解鎖成功！已載入管理者稽核功能。");
-        document.getElementById('managerAuditArea').style.display = 'block';
-        populateHistoryDropdown();
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-      } else if (pwd !== null) {
-        alert("❌ 密碼錯誤，無法解鎖！");
-      }
+    async function approve(btn) {
+      btn.disabled = true; btn.textContent = '簽核中...';
+      const res = await adminCall('approveCheck', { checkId: btn.dataset.approve });
+      if (!res.success) { btn.disabled = false; btn.textContent = '✅ 簽核'; if (!res.authExpired) toast('簽核失敗：' + res.error, true); return; }
+      toast('✅ 簽核完成');
+      const card = btn.closest('.card'); card.remove();
+      const n = document.querySelectorAll('[data-approve]').length;
+      $('recCount').textContent = n;
+      if (!n) renderRecords([]);
     }
 
-    function populateHistoryDropdown() {
-      const select = document.getElementById('historyCheckSelect');
-      if (!allHistoricalRecords || allHistoricalRecords.length === 0) {
-        select.innerHTML = '<option value="">目前無歷史清點單據</option>';
-        return;
-      }
-      select.innerHTML = '<option value="">-- 請選擇欲稽核的檢查單號 --</option>' + 
-        allHistoricalRecords.map(r => {
-          let timeDisplay = String(r.Timestamp || '');
-          if (timeDisplay.includes('T')) timeDisplay = timeDisplay.replace('T', ' ').substring(0, 19);
-          return `<option value="${r.Check_ID}">${timeDisplay} - ${r.Vehicle_Name}車 (${r.Checker}) [${r.Review_Status}]</option>`;
-        }).join('');
+    // ---------- 歷史 ----------
+    async function loadHistory() {
+      if (historyLoaded) return;
+      historyLoaded = true;
+      const sel = $('historySelect');
+      sel.innerHTML = '<option value="">⏳ 載入中...</option>';
+      const res = await adminCall('getHistory');
+      if (!res.success) { historyLoaded = false; sel.innerHTML = '<option value="">⚠️ 載入失敗，點此重試</option>'; return; }
+      sel.innerHTML = '<option value="">-- 請選擇檢查單（最新在上）--</option>' + res.data.map(r =>
+        `<option value="${esc(r.Check_ID)}">${esc(r.Timestamp.slice(0, 16))}｜${esc(r.Vehicle_Name)}｜${esc(r.Checker)}｜${esc(r.Review_Status)}${r.Reviewer ? '（' + esc(r.Reviewer) + '）' : ''}</option>`).join('');
     }
 
-    function viewCheckDetail() {
-      const checkId = document.getElementById('historyCheckSelect').value;
-      const box = document.getElementById('historyDetailBox');
+    async function showHistory(checkId) {
+      const box = $('historyDetail');
       if (!checkId) { box.innerHTML = ''; return; }
-
-      const record = allHistoricalRecords.find(r => r.Check_ID === checkId);
-      if (!record || !record.details) {
-        box.innerHTML = '<div style="color:#64748b; font-size:1rem;">查無此單號明細。</div>';
-        return;
-      }
-
-      const detailRows = record.details.map(d => {
-        const name = parseItemName(d);
-        const val = parseInputValue(d);
-        const abnormal = isAbnormalItem(d, val);
-        const note = d.Item_Note || d.itemNote || '-';
-
-        const statusTag = abnormal ? '<span style="color:#ef4444; font-weight:bold;">⚠️ 異常</span>' : '<span style="color:#10b981; font-weight:bold;">✅ 正常</span>';
-        return `
-          <tr style="border-bottom:1px solid #f1f5f9;">
-            <td style="padding:8px; font-size:1rem; font-weight:bold;">${name}</td>
-            <td style="padding:8px; font-size:1rem; font-weight:bold; color:#1e3a8a;">${val}</td>
-            <td style="padding:8px; font-size:1rem;">${statusTag}</td>
-            <td style="padding:8px; font-size:0.95rem; color:#475569;">${note}</td>
-          </tr>
-        `;
-      }).join('');
-
-      box.innerHTML = `
-        <div style="background:#ffffff; padding:12px; border-radius:10px; border:1.5px solid #e9d5ff; margin-top:10px;">
-          <div style="font-weight:900; color:#6b21a8; font-size:1.1rem; margin-bottom:8px;">📋 完整清點明細數據表：</div>
-          <table style="width:100%; border-collapse:collapse; text-align:left;">
-            <thead>
-              <tr style="border-bottom:2px solid #e9d5ff; font-size:1rem; color:#6b21a8;">
-                <th>器材項目</th><th>填寫數據</th><th>判定</th><th>備註</th>
-              </tr>
-            </thead>
-            <tbody>${detailRows}</tbody>
-          </table>
-        </div>
-      `;
+      box.innerHTML = loadingHtml('讀取明細中...');
+      const res = await adminCall('getCheckDetail', { checkId });
+      if (!res.success) { box.innerHTML = `<div class="err">⚠️ ${esc(res.error)}</div>`; return; }
+      const r = res.data;
+      const abn = r.details.filter(d => d.abnormal).length;
+      box.innerHTML = `<div style="background:#fff; padding:12px; border-radius:10px; border:1.5px solid #e9d5ff; margin-top:12px;">
+        <div style="font-weight:900; color:#6b21a8; font-size:1.1rem;">${esc(r.Vehicle_Name)}｜${esc(r.Timestamp)}</div>
+        <div class="card-sub">👤 ${esc(r.Checker)}　簽核：${esc(r.Review_Status)}${r.Reviewer ? `（${esc(r.Reviewer)} ${esc(r.Review_Time)}）` : ''}</div>
+        <div class="card-sub">異常 ${abn} 項／共 ${r.details.length} 項　📝 ${esc(r.General_Note || '無備註')}</div>
+        ${detailTable(r.details)}
+      </div>`;
     }
 
-    function approveCheck(checkId) {
-      const reviewer = document.getElementById('reviewerSelect').value;
-      if (!reviewer) {
-        alert("⚠️ 請先在最上方選擇簽核幹部姓名！");
-        return;
-      }
+    // ---------- 事件 ----------
+    $('loginBtn').addEventListener('click', login);
+    $('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    $('logoutBtn').addEventListener('click', () => logout());
+    $('recordsContainer').addEventListener('click', e => { const b = e.target.closest('[data-approve]'); if (b) approve(b); });
+    $('historySelect').addEventListener('focus', loadHistory);
+    $('historySelect').addEventListener('click', loadHistory);
+    $('historySelect').addEventListener('change', e => showHistory(e.target.value));
 
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'approveCheck', payload: { checkId: checkId, reviewer: reviewer } })
-      }).then(res => res.json()).then(res => {
-        if(res.success) {
-          alert("✅ 簽核完成！");
-          loadPendingData();
-        }
-      });
-    }
-
-    function resolveIssue(issueId) {
-      const reviewer = document.getElementById('reviewerSelect').value;
-      if (!reviewer) {
-        alert("⚠️ 請先在最上方選擇簽核幹部姓名！");
-        return;
-      }
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'resolveIssue', payload: { issueId: issueId, reviewer: reviewer } })
-      }).then(res => res.json()).then(res => {
-        if(res.success) {
-          alert("✅ 該缺件項目已確認結案！");
-          loadPendingData();
-        }
-      });
-    }
+    try { session = JSON.parse(sessionStorage.getItem(SS_KEY) || 'null'); } catch (e) { session = null; }
+    if (session && session.exp > Date.now()) enterMain(); else { session = null; loadReviewers(); }
   </script>
 </body>
 </html>
